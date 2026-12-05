@@ -8,11 +8,18 @@
     return;
   }
 
-  const dimensions = {wide: [1600, 900], classic: [1024, 768]};
-  const svgNamespace = "http://www.w3.org/2000/svg";
+  const dimensions = {wide: [1600,900], classic: [1024,768]};
   const title = entry => typeof entry.title === "string" && entry.title ? entry.title : entry.id;
+  const sections = new Map();
   const viewer = $("viewer");
-  let state, sides = {}, enlarged = "", size = "fit";
+  let ratio, rings, size = "fit";
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
 
   function localPath(value, folder, extension) {
     if (typeof value !== "string") return null;
@@ -21,222 +28,219 @@
     return parts[1].toLowerCase().endsWith(extension) ? value : null;
   }
 
-  function stateFromHash() {
-    const params = new URLSearchParams(location.hash.slice(1));
-    const selected = versions.findIndex(entry => entry.id === params.get("v"));
-    return {
-      index: selected < 0 ? versions.length - 1 : selected,
-      missing: Boolean(params.get("v") && selected < 0),
-      ratio: params.get("ratio") === "classic" ? "classic" : "wide",
-      rings: params.get("marks") !== "off"
-    };
-  }
-
-  function hashFor(value) {
-    const params = new URLSearchParams({v: versions[value.index].id, ratio: value.ratio});
-    if (!value.rings) params.set("marks", "off");
+  function versionHash(id) {
+    const params = new URLSearchParams({v: id, ratio});
+    if (!rings) params.set("marks","off");
     return "#" + params;
   }
 
-  function navigate(change) {
-    const next = {...state, ...change};
-    if (next.index < 0 || next.index >= versions.length) return;
-    const hash = hashFor(next);
-    if (hash !== location.hash) {
-      history.pushState(null, "", hash);
-      render();
-    }
-  }
-
   function overlay(marks, width, height) {
-    const svg = document.createElementNS(svgNamespace, "svg");
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-    if (Array.isArray(marks)) {
-      for (const mark of marks) {
-        if (!mark || ![mark.cx,mark.cy,mark.rx,mark.ry].every(Number.isFinite) || mark.rx <= 0 || mark.ry <= 0) continue;
-        const ellipse = document.createElementNS(svgNamespace, "ellipse");
-        for (const key of ["cx","cy","rx","ry"]) ellipse.setAttribute(key, String(mark[key]));
-        svg.append(ellipse);
-      }
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns,"svg");
+    svg.setAttribute("aria-hidden","true");
+    svg.setAttribute("viewBox",`0 0 ${width} ${height}`);
+    for (const mark of Array.isArray(marks) ? marks : []) {
+      if (!mark || ![mark.cx,mark.cy,mark.rx,mark.ry].every(Number.isFinite) || mark.rx <= 0 || mark.ry <= 0) continue;
+      const ellipse = document.createElementNS(ns,"ellipse");
+      for (const key of ["cx","cy","rx","ry"]) ellipse.setAttribute(key,String(mark[key]));
+      svg.append(ellipse);
     }
     return svg;
   }
 
-  function picture(side) {
-    const [width,height] = dimensions[state.ratio];
-    const frame = document.createElement("span");
-    frame.className = "shot-frame";
-    frame.style.setProperty("--ratio", String(width/height));
-    frame.style.setProperty("--native-width", width + "px");
-    const path = localPath(side.entry.shots?.[state.ratio], "shots", ".png");
+  function shot(side, lazy) {
+    const [width,height] = dimensions[ratio];
+    const frame = el("span","shot-frame");
+    frame.style.setProperty("--ratio",String(width/height));
+    frame.style.setProperty("--native-width",width + "px");
+    const path = localPath(side.entry.shots?.[ratio],"shots",".png");
     function unavailable() {
-      const message = document.createElement("span");
-      message.className = "shot-unavailable";
-      message.textContent = "此版本的截圖暫時無法載入。";
-      frame.replaceChildren(message);
-      const button = frame.closest("button");
-      if (button) button.disabled = true;
+      frame.replaceChildren(el("span","shot-unavailable","此版本的截圖暫時無法載入。"));
+      const opener = frame.closest("button");
+      if (opener) opener.disabled = true;
     }
-    if (!path) {
-      unavailable();
-      return frame;
-    }
-    const image = document.createElement("img");
-    image.alt = `${side.label} · ${title(side.entry)}，${width} × ${height}`;
-    image.width = width;
-    image.height = height;
-    image.draggable = false;
-    image.addEventListener("error", unavailable, {once: true});
-    image.src = path;
-    frame.append(image, overlay(side.marks, width, height));
+    if (path) {
+      const image = el("img");
+      image.alt = `${side.label} · ${title(side.entry)}，${width} × ${height}`;
+      image.width = width;
+      image.height = height;
+      image.loading = lazy ? "lazy" : "eager";
+      image.draggable = false;
+      image.addEventListener("error",unavailable,{once:true});
+      image.src = path;
+      frame.append(image,overlay(side.marks,width,height));
+    } else unavailable();
     return frame;
-  }
-
-  function figure(key) {
-    const side = sides[key];
-    const panel = document.createElement("figure");
-    const caption = document.createElement("figcaption");
-    const label = document.createElement("span");
-    label.className = "side-label";
-    label.textContent = side.label;
-    const name = document.createElement("strong");
-    name.textContent = title(side.entry);
-    caption.append(label, name);
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "shot-button";
-    button.setAttribute("aria-haspopup", "dialog");
-    button.setAttribute("aria-label", `放大查看${side.label}：${title(side.entry)}`);
-    const frame = picture(side);
-    button.disabled = !frame.querySelector("img");
-    button.append(frame);
-    button.addEventListener("click", () => {
-      enlarged = key;
-      size = "fit";
-      drawViewer();
-      viewer.showModal();
-      $("close").focus({preventScroll: true});
-    });
-    panel.append(caption, button);
-    return panel;
   }
 
   function applySize() {
     const canvas = $("viewer-canvas");
-    canvas.classList.toggle("native", size === "native");
+    canvas.classList.toggle("native",size === "native");
     canvas.scrollTo(0,0);
     viewer.querySelectorAll("[data-size]").forEach(button => {
-      button.setAttribute("aria-pressed", String(button.dataset.size === size));
+      button.setAttribute("aria-pressed",String(button.dataset.size === size));
     });
   }
 
-  function drawViewer() {
-    const side = sides[enlarged];
-    if (!side) {
-      if (viewer.open) viewer.close();
-      return;
-    }
-    $("viewer-title").textContent = side.label + " · " + title(side.entry);
-    $("viewer-canvas").replaceChildren(picture(side));
-    applySize();
-  }
-
-  function synchronizeRings() {
-    document.body.dataset.ringsVisible = String(state.rings);
-    const available = Boolean($("comparison").querySelector("ellipse"));
-    document.querySelectorAll("[data-rings]").forEach(button => {
-      button.setAttribute("aria-pressed", String(state.rings));
-      button.disabled = !available;
+  function figure(side) {
+    const panel = el("figure");
+    const caption = el("figcaption");
+    caption.append(el("span","side-label",side.label));
+    if (side.label === "修改前") caption.append(el("span","side-title",title(side.entry)));
+    const button = el("button","shot-button");
+    button.type = "button";
+    button.setAttribute("aria-haspopup","dialog");
+    button.setAttribute("aria-label",`放大${side.label}截圖，${title(side.entry)}`);
+    const frame = shot(side,true);
+    button.disabled = !frame.querySelector("img");
+    button.append(frame);
+    button.addEventListener("click",() => {
+      size = "fit";
+      $("viewer-title").textContent = side.label + " · " + title(side.entry);
+      $("viewer-canvas").replaceChildren(shot(side,false));
+      applySize();
+      viewer.showModal();
+      $("close").focus({preventScroll:true});
     });
+    panel.append(caption,button);
+    return panel;
   }
 
-  function render() {
-    const next = stateFromHash();
-    $("missing").hidden = !next.missing;
-    $("link-fallback").hidden = true;
-    $("share-status").textContent = "";
-    if (state && next.index === state.index && next.ratio === state.ratio) {
-      state = next;
-      synchronizeRings();
-      return;
-    }
-    state = next;
-    const entry = versions[state.index], previous = versions[state.index-1];
-    const marks = entry.marks?.[state.ratio];
-    sides = {after: {entry, label: previous ? "修改後" : "基準版本", marks: previous ? marks?.after : []}};
-    if (previous) sides.before = {entry: previous, label: "修改前", marks: marks?.before};
-    const comparison = $("comparison");
-    comparison.classList.toggle("baseline", !previous);
-    comparison.replaceChildren(...(previous ? [figure("before"), figure("after")] : [figure("after")]));
-    $("version").value = entry.id;
-    $("prev").disabled = !previous;
-    $("next").disabled = state.index === versions.length - 1;
-    document.querySelectorAll("[data-ratio]").forEach(button => {
-      button.setAttribute("aria-pressed", String(button.dataset.ratio === state.ratio));
-    });
-    const date = typeof entry.date === "string" ? entry.date : "";
-    $("date").dateTime = date;
-    $("date").textContent = date.replace(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}).*$/, "$1 · $2");
-    $("notes-title").textContent = previous ? "本版修改" : "版本說明";
-    const notes = Array.isArray(entry.notes) ? entry.notes.filter(note => typeof note === "string" && note.trim()) : [];
-    $("notes-list").replaceChildren(...notes.map(note => {
-      const item = document.createElement("li");
-      item.textContent = note;
-      return item;
-    }));
-    const archive = localPath(entry.archive, "archive", ".html");
-    $("archive").hidden = !archive;
-    if (archive) $("archive").href = archive;
-    else $("archive").removeAttribute("href");
-    const pair = previous && localPath(`pairs/${entry.id}-${state.ratio}.png`, "pairs", ".png");
-    $("download").hidden = !pair;
-    if (pair) {
-      $("download").href = pair;
-      $("download").download = pair.split("/").at(-1);
-      $("download").textContent = location.protocol === "file:" ? "開啟紅圈整圖" : "下載紅圈對照圖";
-    } else $("download").removeAttribute("href");
-    $("announce").textContent = title(entry) + "，" + (state.ratio === "classic" ? "4 比 3" : "16 比 9");
-    document.title = `${title(entry)} · 版本對照 · AgentKernel Studio`;
-    synchronizeRings();
-    if (viewer.open) drawViewer();
+  function fillScreens(part) {
+    const {entry,previous,comparison,download} = part;
+    const marks = entry.marks?.[ratio];
+    const panels = [];
+    if (previous) panels.push(figure({entry:previous,label:"修改前",marks:marks?.before}));
+    panels.push(figure({entry,label:previous ? "修改後" : "基準截圖",marks:previous ? marks?.after : []}));
+    comparison.replaceChildren(...panels);
+    const file = previous
+      ? localPath(`pairs/${entry.id}-${ratio}.png`,"pairs",".png")
+      : localPath(entry.shots?.[ratio],"shots",".png");
+    download.hidden = !file;
+    if (file) {
+      download.href = file;
+      download.download = file.split("/").at(-1);
+    } else download.removeAttribute("href");
   }
 
-  for (const entry of [...versions].reverse()) {
-    const option = document.createElement("option");
-    option.value = entry.id;
-    option.textContent = title(entry);
-    $("version").append(option);
-  }
-  $("version").addEventListener("change", event => navigate({index: versions.findIndex(v => v.id === event.target.value)}));
-  $("prev").addEventListener("click", () => navigate({index: state.index-1}));
-  $("next").addEventListener("click", () => navigate({index: state.index+1}));
-  document.querySelectorAll("[data-ratio]").forEach(button => button.addEventListener("click", () => navigate({ratio: button.dataset.ratio})));
-  document.querySelectorAll("[data-rings]").forEach(button => button.addEventListener("click", () => navigate({rings: !state.rings})));
-  viewer.querySelectorAll("[data-size]").forEach(button => button.addEventListener("click", () => {
-    size = button.dataset.size;
-    applySize();
-  }));
-  $("close").addEventListener("click", () => viewer.close());
-  $("copy-link").addEventListener("click", async () => {
+  async function share(part) {
     const link = location.protocol === "file:"
       ? new URL("https://kelvinchoi0404-max.github.io/AgentKernel-preview/studio-history/")
       : new URL(location.href);
-    link.hash = hashFor(state);
+    link.hash = versionHash(part.entry.id);
     try {
       await navigator.clipboard.writeText(link.href);
-      $("share-status").textContent = "已複製";
+      part.status.textContent = "已複製";
     } catch {
-      const input = $("link-fallback");
-      input.value = link.href;
-      input.hidden = false;
-      input.focus();
-      input.select();
-      $("share-status").textContent = "已選取連結，可直接複製。";
+      part.fallback.value = link.href;
+      part.fallback.hidden = false;
+      part.fallback.focus();
+      part.fallback.select();
+      part.status.textContent = "已選取連結，可直接複製。";
     }
-  });
-  window.addEventListener("hashchange", render);
-  render();
-  if (!location.hash) history.replaceState(null, "", hashFor(state));
-  $("gallery").hidden = false;
+  }
+
+  function section(entry,index) {
+    const node = el("section","revision");
+    node.id = "revision-" + entry.id;
+    const head = el("header","revision-head");
+    const metadata = el("div","revision-meta");
+    const heading = el("h2");
+    heading.id = "heading-" + entry.id;
+    node.setAttribute("aria-labelledby",heading.id);
+    const permalink = el("a","version-anchor",title(entry));
+    heading.append(permalink);
+    const date = el("time");
+    if (typeof entry.date === "string") {
+      date.dateTime = entry.date;
+      date.textContent = entry.date.replace(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}).*$/,"$1 · $2");
+    }
+    metadata.append(heading,date);
+    const actions = el("div","revision-actions");
+    const archive = localPath(entry.archive,"archive",".html");
+    if (archive) {
+      const link = el("a","archive-link","開啟此版工作台");
+      link.href = archive;
+      actions.append(link);
+    }
+    const downloadText = index ? ["開啟紅圈整圖","下載紅圈對照圖"] : ["開啟原稿截圖","下載原稿截圖"];
+    const download = el("a","download",downloadText[location.protocol === "file:" ? 0 : 1]);
+    const copy = el("button","copy-link","複製此版連結");
+    copy.type = "button";
+    const status = el("span","share-status");
+    status.setAttribute("role","status");
+    const fallback = el("input","share-fallback");
+    fallback.setAttribute("aria-label","版本連結");
+    fallback.hidden = true;
+    fallback.readOnly = true;
+    actions.append(download,copy,status,fallback);
+    head.append(metadata,actions);
+    const notes = el("ul","revision-notes");
+    const actual = Array.isArray(entry.notes) ? entry.notes.filter(note => typeof note === "string" && note.trim()) : [];
+    for (const note of actual.length ? actual : ["此版本尚未附上修改說明。"]) notes.append(el("li","",note));
+    const comparison = el("div",index ? "comparison" : "comparison baseline");
+    node.append(head,notes,comparison);
+    const part = {entry,previous:versions[index-1],node,comparison,permalink,download,status,fallback};
+    sections.set(entry.id,part);
+    copy.addEventListener("click",() => share(part));
+    return node;
+  }
+
+  function applyOptions(nextRatio,nextRings) {
+    const redraw = ratio !== nextRatio;
+    ratio = nextRatio;
+    rings = nextRings;
+    document.body.dataset.ringsVisible = String(rings);
+    for (const part of sections.values()) {
+      if (redraw) fillScreens(part);
+      part.permalink.href = versionHash(part.entry.id);
+      part.status.textContent = "";
+      part.fallback.hidden = true;
+    }
+    document.querySelectorAll("[data-ratio]").forEach(b => b.setAttribute("aria-pressed",String(b.dataset.ratio === ratio)));
+    document.querySelectorAll("[data-rings]").forEach(b => {
+      b.setAttribute("aria-pressed",String(rings));
+      b.disabled = !document.querySelector(".comparison ellipse");
+    });
+  }
+
+  function readingPosition() {
+    const guide = document.querySelector(".mast").getBoundingClientRect().height + 16;
+    const part = [...sections.values()].find(item => item.node.getBoundingClientRect().bottom > guide) || sections.get(versions.at(-1).id);
+    const rect = part.node.getBoundingClientRect();
+    return {part,guide,fraction:(guide-rect.top)/Math.max(1,rect.height),top:scrollY === 0};
+  }
+
+  function changeOptions(nextRatio,nextRings) {
+    if (nextRatio === ratio && nextRings === rings) return;
+    const place = readingPosition();
+    applyOptions(nextRatio,nextRings);
+    const rect = place.part.node.getBoundingClientRect();
+    window.scrollTo(0,place.top ? 0 : scrollY + rect.top + place.fraction*rect.height - place.guide);
+    history.replaceState(null,"",versionHash(place.part.entry.id));
+  }
+
+  function openHash() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const id = params.get("v"), part = sections.get(id);
+    $("missing").hidden = !id || Boolean(part);
+    if (viewer.open) viewer.close();
+    applyOptions(params.get("ratio") === "classic" ? "classic" : "wide",params.get("marks") !== "off");
+    if (part) {
+      const top = scrollY + part.node.getBoundingClientRect().top - document.querySelector(".mast").getBoundingClientRect().height;
+      window.scrollTo(0,Math.max(0,top));
+    } else window.scrollTo(0,0);
+  }
+
+  $("timeline").append(...versions.map(section));
+  $("controls").hidden = false;
+  document.querySelectorAll("[data-ratio]").forEach(b => b.addEventListener("click",() => changeOptions(b.dataset.ratio,rings)));
+  document.querySelectorAll("[data-rings]").forEach(b => b.addEventListener("click",() => changeOptions(ratio,!rings)));
+  viewer.querySelectorAll("[data-size]").forEach(b => b.addEventListener("click",() => {
+    size = b.dataset.size;
+    applySize();
+  }));
+  $("close").addEventListener("click",() => viewer.close());
+  window.addEventListener("hashchange",openHash);
+  openHash();
 })();
