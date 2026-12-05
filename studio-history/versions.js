@@ -3338,5 +3338,210 @@ window.StudioRevisions = [
       "wide": "clips/portrait-library-wide.mp4",
       "classic": "clips/portrait-library-classic.mp4"
     }
+  },
+  {
+    "id": "balanced-frames",
+    "title": "三處餘額逐幀對齊",
+    "date": "2026-12-05T22:07:04+08:00",
+    "notes": [
+      "從 WMC-006 切換至 WMC-004，兩筆的香港、在途和深圳餘額合計均為 100,000 元。切換後第 96 毫秒，原版三項讀數合計為 99,999 元，新版在途讀數為 15,271 元，合計回到 100,000 元。",
+      "總覽和授權頁共用同一套顯示計算。合計有變時，三項讀數跟隨同一進度更新到新總額；選下一筆時，從當下畫面上的讀數接續。"
+    ],
+    "archive": "archive/balanced-frames.html",
+    "shots": {
+      "wide": "shots/balanced-frames-wide.png",
+      "classic": "shots/balanced-frames-classic.png"
+    },
+    "comparisonShots": {
+      "wide": {
+        "before": "cases/balanced-frames-before-wide.png",
+        "after": "cases/balanced-frames-after-wide.png"
+      },
+      "classic": {
+        "before": "cases/balanced-frames-before-classic.png",
+        "after": "cases/balanced-frames-after-classic.png"
+      }
+    },
+    "marks": {
+      "wide": {
+        "before": [
+          {
+            "cx": 854,
+            "cy": 733,
+            "rx": 40,
+            "ry": 17
+          },
+          {
+            "cx": 1041,
+            "cy": 733,
+            "rx": 38,
+            "ry": 17
+          },
+          {
+            "cx": 1229,
+            "cy": 733,
+            "rx": 38,
+            "ry": 17
+          }
+        ],
+        "after": [
+          {
+            "cx": 854,
+            "cy": 733,
+            "rx": 40,
+            "ry": 17
+          },
+          {
+            "cx": 1038,
+            "cy": 733,
+            "rx": 35,
+            "ry": 17
+          },
+          {
+            "cx": 1229,
+            "cy": 733,
+            "rx": 38,
+            "ry": 17
+          }
+        ]
+      },
+      "classic": {
+        "before": [
+          {
+            "cx": 570,
+            "cy": 626,
+            "rx": 35,
+            "ry": 16
+          },
+          {
+            "cx": 685,
+            "cy": 626,
+            "rx": 34,
+            "ry": 16
+          },
+          {
+            "cx": 801,
+            "cy": 626,
+            "rx": 33,
+            "ry": 16
+          }
+        ],
+        "after": [
+          {
+            "cx": 570,
+            "cy": 626,
+            "rx": 35,
+            "ry": 16
+          },
+          {
+            "cx": 682,
+            "cy": 626,
+            "rx": 31,
+            "ry": 16
+          },
+          {
+            "cx": 801,
+            "cy": 626,
+            "rx": 33,
+            "ry": 16
+          }
+        ]
+      }
+    },
+    "example": {
+      "title": "原指令授權 · 三處餘額",
+      "alt": "同一筆 WMC-004 在切換後 96 毫秒的授權頁。左圖的三項合計為 99,999 元，右圖為 100,000 元。",
+      "wide": {
+        "image": "examples/balanced-frames-wide.png",
+        "width": 2096,
+        "height": 132,
+        "marks": [
+          {
+            "cx": 59,
+            "cy": 95,
+            "rx": 45,
+            "ry": 19
+          },
+          {
+            "cx": 404,
+            "cy": 95,
+            "rx": 45,
+            "ry": 19
+          },
+          {
+            "cx": 749,
+            "cy": 95,
+            "rx": 45,
+            "ry": 19
+          },
+          {
+            "cx": 1101,
+            "cy": 95,
+            "rx": 45,
+            "ry": 19
+          },
+          {
+            "cx": 1446,
+            "cy": 95,
+            "rx": 45,
+            "ry": 19
+          },
+          {
+            "cx": 1791,
+            "cy": 95,
+            "rx": 45,
+            "ry": 19
+          }
+        ]
+      },
+      "classic": {
+        "image": "examples/balanced-frames-classic.png",
+        "width": 1378,
+        "height": 123,
+        "marks": [
+          {
+            "cx": 53,
+            "cy": 89,
+            "rx": 39,
+            "ry": 17
+          },
+          {
+            "cx": 277,
+            "cy": 89,
+            "rx": 39,
+            "ry": 17
+          },
+          {
+            "cx": 502,
+            "cy": 89,
+            "rx": 39,
+            "ry": 17
+          },
+          {
+            "cx": 736,
+            "cy": 89,
+            "rx": 39,
+            "ry": 17
+          },
+          {
+            "cx": 960,
+            "cy": 89,
+            "rx": 39,
+            "ry": 17
+          },
+          {
+            "cx": 1185,
+            "cy": 89,
+            "rx": 39,
+            "ry": 17
+          }
+        ]
+      }
+    },
+    "demo": {
+      "caption": "在原指令授權頁切換匯款，查看香港、在途及深圳餘額，再核對執行分錄。",
+      "wide": "clips/balanced-frames-wide.mp4",
+      "classic": "clips/balanced-frames-classic.mp4"
+    }
   }
 ];

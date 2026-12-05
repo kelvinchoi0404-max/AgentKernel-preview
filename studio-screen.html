@@ -3720,10 +3720,127 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     });
   }
 
+  const overviewBalanceKeys = new Map([["香港餘額","balance-hk"],["在途資金","balance-transit"],["深圳餘額","balance-sz"]]);
+  const balanceClock = Symbol("ledger balances");
+  const progressScale = 1000000n;
+  const wholeMoney = new Intl.NumberFormat("en-US", {maximumFractionDigits:0});
+  let balanceSlots = new Map();
+
+  function readBalance(text) {
+    const match = /^(\s*)([−-]?)([\d,]+)(?:\.(\d{1,2}))?(\s*)$/.exec(text);
+    if (!match) return null;
+    const [, prefix, sign, number, digits, suffix] = match;
+    const fraction = digits || "";
+    const cents = BigInt(number.replaceAll(",", "") + fraction.padEnd(2, "0"));
+    return {to:sign ? -cents : cents, places:fraction.length, prefix, suffix};
+  }
+
+  function printBalance(cents) {
+    const magnitude = cents < 0n ? -cents : cents;
+    const fraction = (magnitude % 100n).toString().padStart(2, "0").replace(/0+$/, "");
+    return (cents < 0n ? "-" : "") + wholeMoney.format(magnitude / 100n) + (fraction ? "." + fraction : "");
+  }
+
+  function roundedUnits(numerator) {
+    const nearest = ((numerator < 0n ? -numerator : numerator) + progressScale / 2n) / progressScale;
+    return numerator < 0n ? -nearest : nearest;
+  }
+
+  // Allocate the displayed total's last unit where the rounding error is largest.
+  // Bound each account by its last reading and destination to avoid a one-tick reversal.
+  function balanceFrame(rows, step, quantum) {
+    const units = [];
+    let total = 0n;
+    let displayed = 0n;
+    for (const row of rows) {
+      const ideal = (row.from * (progressScale - step) + row.to * step) / quantum;
+      const last = row.shown / quantum;
+      const end = row.to / quantum;
+      const lower = last < end ? last : end;
+      const upper = last > end ? last : end;
+      const closest = roundedUnits(ideal);
+      const current = closest < lower ? lower : closest > upper ? upper : closest;
+      units.push({current, lower, upper, ideal});
+      total += ideal;
+      displayed += current;
+    }
+    const delta = roundedUnits(total) - displayed;
+    const direction = delta < 0n ? -1n : 1n;
+    for (let remaining = delta; remaining !== 0n; remaining -= direction) {
+      let best = null;
+      let largest;
+      for (const slot of units) {
+        if (direction > 0n ? slot.current >= slot.upper : slot.current <= slot.lower) continue;
+        const error = direction * (slot.ideal - slot.current * progressScale);
+        if (!best || error > largest) { best = slot; largest = error; }
+      }
+      // The prior displayed total and destination bound the rounded total.
+      if (!best) break;
+      best.current += direction;
+    }
+    return units.map(slot => slot.current * quantum);
+  }
+
+  function updateBalances(page) {
+    const next = new Map();
+    const cells = page.querySelectorAll('.ev-balance b, .sl-balances [data-ledger-amount]');
+    for (const cell of cells) {
+      const key = cell.dataset.ledgerAmount || overviewBalanceKeys.get(cell.nextElementSibling?.textContent);
+      const node = cell.lastChild;
+      if (!key || node?.nodeType !== Node.TEXT_NODE) continue;
+      const old = balanceSlots.get(key);
+      const raw = node === old?.node && node.data === old.printed ? old.raw : node.data;
+      const parsed = readBalance(raw);
+      if (parsed) next.set(key, {node,raw,...parsed});
+    }
+    if (next.size === balanceSlots.size && [...next].every(([key,row]) => row.raw === balanceSlots.get(key)?.raw)) {
+      for (const [key,row] of next) {
+        const old = balanceSlots.get(key);
+        old.node = row.node;
+        if (old.node.data !== old.printed) old.node.data = old.printed;
+      }
+      return;
+    }
+    for (const [key,row] of next) {
+      const old = balanceSlots.get(key);
+      row.matched = Boolean(old);
+      row.from = old?.shown ?? row.to;
+      row.shown = row.from;
+      const sourcePlaces = row.from % 10n ? 2 : row.from % 100n ? 1 : 0;
+      row.places = Math.max(row.places, sourcePlaces);
+    }
+    playing.get(balanceClock)?.();
+    balanceSlots = next;
+    const rows = [...next.values()];
+    function write(row, cents, final) {
+      row.shown = cents;
+      row.printed = final ? row.raw : row.prefix + printBalance(cents) + row.suffix;
+      if (row.node.data !== row.printed) row.node.data = row.printed;
+    }
+    function settle() { rows.forEach(row => write(row,row.to,true)); }
+    if (!enabled() || rows.every(row => row.from === row.to)) { settle(); return; }
+    // A missing prior account is not a zero balance. Interpolate only matching
+    // readings separately until we have both endpoints for the whole ledger.
+    const complete = rows.length === 3 && rows.every(row => row.matched);
+    const groups = (complete ? [rows] : rows.map(row => [row])).map(members => ({
+      members, quantum:10n ** BigInt(2 - Math.max(...members.map(row => row.places)))
+    }));
+    const phase = {fraction:0};
+    function draw() {
+      const step = BigInt(Math.round(phase.fraction * Number(progressScale)));
+      for (const {members,quantum} of groups) {
+        balanceFrame(members,step,quantum).forEach((cents,i) => write(members[i],cents,false));
+      }
+    }
+    draw();
+    play(balanceClock,phase,{fraction:1,onUpdate:draw},360,settle);
+  }
+
+
   const numbers = [
     "#headline-counts dd", ".channel-metric b", "#task-count", ".sca-copy strong",
-    ".sca-copy > small", ".ev-balance b", ".ev-foot-amount", ".sl-brief-amount strong",
-    ".rc-count", ".rc-amount", ".pt-filters button span", "[data-ledger-amount]"
+    ".sca-copy > small", ".ev-foot-amount", ".sl-brief-amount strong",
+    ".rc-count", ".rc-amount", ".pt-filters button span", '[data-ledger-amount]:not([data-ledger-amount^=balance-])'
   ];
 
   function updateValues(page) {
@@ -3913,6 +4030,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       const navigated = Boolean(pageId);
       for (const stop of [...playing.values()]) stop();
       values.clear();
+      balanceSlots.clear();
       selected.clear();
       photos.clear();
       taskLayout = null;
@@ -3927,6 +4045,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       accent(sheet.querySelector(".sl-sheet-body"), {opacity:[.84,1]}, 180);
     }
     ledgerDocument = record ? {record,view} : null;
+    updateBalances(page);
     updateValues(page);
     updateSelection(page);
     updatePhotos(page);
