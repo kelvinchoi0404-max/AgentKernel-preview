@@ -3173,7 +3173,7 @@ html, body {
 }
 
 #screen-stage .summary-panel .ev-photo img {
-  object-position: center 20%;
+  object-position: center 13%;
 }
 
 </style>
@@ -3593,6 +3593,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   let values = new Map();
   let photos = new Map();
   let selected = new Map();
+  let taskLayout = null;
+  const emptyTask = Symbol("empty task list");
   let pageId = "";
   const enabled = () => !reduced.matches && !document.hidden;
 
@@ -3784,6 +3786,84 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     selected = next;
   }
 
+  function moveTask(item, x, y, opacity) {
+    const node = item.node;
+    const aboveEnteringCards = opacity === 1 && node.classList.contains("task-card");
+    if (aboveEnteringCards) node.style.zIndex = "1";
+    Object.assign(item.offset, {x,y,opacity});
+    const paint = () => {
+      node.style.translate = `${item.offset.x}px ${item.offset.y}px`;
+      if (opacity < 1) node.style.opacity = String(item.offset.opacity);
+    };
+    paint();
+    play(item, item.offset, {x:0,y:0,opacity:1,onUpdate:paint}, 215, () => {
+      Object.assign(item.offset, {x:0,y:0,opacity:1});
+      node.style.removeProperty("translate");
+      if (opacity < 1) node.style.removeProperty("opacity");
+      if (aboveEnteringCards) node.style.removeProperty("z-index");
+    });
+  }
+
+  function updateTaskLayout(page) {
+    const table = page.id === "tasks-page";
+    const list = page.querySelector(table ? ".pt-register tbody" : "#task-cards");
+    if (!list || document.getElementById("source-bar")?.dataset.state !== "ready") {
+      taskLayout = null;
+      return;
+    }
+    const clip = table ? list.closest(".pt-register") : list;
+    const nodes = list.children;
+    const previous = taskLayout;
+    if (previous?.first === list.firstElementChild && previous.count === nodes.length &&
+        previous.scroll === clip.scrollTop && previous.width === clip.clientWidth) return;
+    const continuous = previous && previous.list === list && previous.scroll === clip.scrollTop &&
+      previous.width === clip.clientWidth && enabled();
+    if (previous && !continuous) {
+      for (const old of previous.items.values()) playing.get(old)?.();
+    }
+    const viewport = clip.getBoundingClientRect();
+    const scale = stage.getBoundingClientRect().width / stage.offsetWidth || 1;
+    const top = table ? list.parentElement.tHead.rows[0].cells[0].getBoundingClientRect().bottom : viewport.top;
+    const items = new Map();
+    let first = 0;
+    if (table) {
+      // Only the rows on screen can participate, even in a very long register.
+      let end = nodes.length;
+      while (first < end) {
+        const middle = Math.floor((first + end) / 2);
+        if (nodes[middle].getBoundingClientRect().bottom <= top) first = middle + 1;
+        else end = middle;
+      }
+    }
+    for (let i = first; i < nodes.length; i++) {
+      const node = nodes[i];
+      const box = node.getBoundingClientRect();
+      if (box.top >= viewport.bottom) break;
+      if (box.bottom <= top) continue;
+      const key = table ? node.querySelector("[data-pt-toggle]")?.dataset.ptToggle
+                        : node.querySelector("[data-task]")?.dataset.task;
+      items.set(key ?? emptyTask, {
+        node, x:(box.left-viewport.left)/scale, y:(box.top-viewport.top)/scale,
+        width:box.width/scale, height:box.height/scale,
+        offset:{x:0,y:0,opacity:1}
+      });
+    }
+    for (const [key, item] of items) {
+      const old = previous?.items.get(key);
+      if (!continuous) continue;
+      const x = old ? old.x + old.offset.x - item.x : 0;
+      const y = old ? old.y + old.offset.y - item.y : 6;
+      const opacity = old?.offset.opacity ?? .45;
+      // A wrapped card or a row moving several places shouldn't fly through other text.
+      const longMove = Math.abs(x) > item.width*1.5 || Math.abs(y) > item.height*1.5 ||
+        Math.abs(x) > 15 && Math.abs(y) > 15;
+      if (longMove) moveTask(item,Math.sign(x)*8,Math.sign(y)*8,Math.min(.45,opacity));
+      else if (Math.abs(x) > .5 || Math.abs(y) > .5 || opacity < .99) moveTask(item,x,y,opacity);
+    }
+    for (const old of previous?.items.values() || []) playing.get(old)?.();
+    taskLayout = {page,list,clip,items,first:list.firstElementChild,count:nodes.length,scroll:clip.scrollTop,width:clip.clientWidth};
+  }
+
   function sync() {
     const page = stage.querySelector("#workspace > section:not([hidden])");
     if (!page) return;
@@ -3793,9 +3873,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       values.clear();
       selected.clear();
       photos.clear();
+      taskLayout = null;
       pageId = page.id;
       if (navigated) accent(page, {opacity:[.86,1], y:[5,0]}, 185);
     }
+    updateTaskLayout(page);
     updateValues(page);
     updateSelection(page);
     updatePhotos(page);
@@ -3819,6 +3901,18 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   }
   reduced.addEventListener("change", finish);
   document.addEventListener("visibilitychange", () => { if (document.hidden) finish(); });
+  function cueDocument(event) {
+    const button = event.target.closest("#summary .ev-thumb");
+    if (!button || button.contains(event.relatedTarget) || event.pointerType === "touch" ||
+        event.type === "focusin" && !button.matches(":focus-visible")) return;
+    const paper = button.querySelector(".ev-mini");
+    if (!playing.has(paper)) accent(paper, {y:[0,-2,0], rotate:[0,-.8,0]}, 200);
+  }
+  stage.addEventListener("pointerover", cueDocument);
+  stage.addEventListener("focusin", cueDocument);
+  stage.addEventListener("scroll", event => {
+    if (event.target === taskLayout?.clip) updateTaskLayout(taskLayout.page);
+  }, true);
   stage.addEventListener("click", event => {
     const icon = event.target.closest("button, a")?.querySelector("svg");
     if (icon?.closest("#refresh-data")) accent(icon, {rotate:[-110,0]}, 300);

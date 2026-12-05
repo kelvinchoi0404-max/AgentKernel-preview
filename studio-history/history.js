@@ -210,6 +210,18 @@
     for (const note of actual.length ? actual : ["此版本尚未附上修改說明。"]) notes.append(el("li","",note));
     const comparison = el("div",index ? "comparison" : "comparison baseline");
     node.append(head,notes,comparison);
+    if (Array.isArray(entry.sources)) {
+      const sources = el("p","revision-sources");
+      sources.append(el("span","","館藏來源"));
+      for (const source of entry.sources) {
+        if (!source || typeof source.label !== "string" || !source.label.trim() ||
+            typeof source.href !== "string" || !source.href.startsWith("https://")) continue;
+        const link = el("a","",source.label);
+        link.href = source.href;
+        sources.append(link);
+      }
+      if (sources.childElementCount > 1) notes.after(sources);
+    }
     const example = entry.example && el("figure","detail-example");
     if (example) node.append(example);
     let video;

@@ -55,6 +55,8 @@ h1 { padding-left: 15px; border-left: 1px solid var(--line); font-size: 20px; fo
 .share-fallback { max-width: 100%; border: 1px solid var(--line); background: white; font-size: 14px; }
 .revision-notes { margin: 8px 0 14px; padding-left: 19px; font-size: 15px; line-height: 1.48; }
 .revision-notes li + li { margin-top: 2px; }
+.revision-sources { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 12px; margin: -5px 0 14px; color: var(--muted); font-size: 14px; }
+.revision-sources a { color: var(--ink); overflow-wrap: anywhere; }
 .comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: clamp(10px,1.5vw,26px); }
 .comparison.baseline { grid-template-columns: minmax(0,1fr); }
 .comparison.baseline figure { width: min(100%,940px); }
