@@ -2793,7 +2793,7 @@ html, body {
 #screen-stage .channel-code { margin-top: 1px; font-size: 11px; }
 #screen-stage .channel-metrics { margin-top: 5px; }
 #screen-stage .channel-metric { padding-left: 10px; }
-#screen-stage .channel-metric:first-child { padding-left: 0; }
+#screen-stage .channel-metric:first-child { padding-left: 0; padding-right: 15px; }
 #screen-stage .channel-metric i { height: 13px; }
 #screen-stage .channel-metric small { margin: 3px 0 1px; font-size: 11px; }
 #screen-stage .channel-metric b { font-size: 19px; }
@@ -3943,15 +3943,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   function channel([key, name, code, icon], records, owner, loaded) {
     const rows = records.filter(record => key === "all" || record.owner === key);
-    const metrics = [
+    const counts = [
       ["處理中", rows.filter(record => record.state === "authorized" || record.state === "pending").length],
       ["需核對", rows.filter(record => record.state === "review").length],
       ["已結案", rows.filter(record => record.state === "settled").length]
-    ].map(([label, value]) => {
-      const width = value ? Math.min(94, 17 + 19 * value) : 0;
-      return `<span class="channel-metric"><i style="--w:${width}%"></i><small>${label}</small><b>${loaded ? value : "—"}</b></span>`;
+    ];
+    const descriptions = [];
+    const metrics = counts.map(([label, value]) => {
+      const share = rows.length ? 100 * value / rows.length : 0;
+      const description = loaded ? `${label} ${value} 筆${rows.length ? `，佔本隊列 ${Math.round(share)}%` : ""}` : `${label}，等候沙盒資料`;
+      descriptions.push(description);
+      return `<span class="channel-metric" title="${description}"><i aria-hidden="true" style="--w:${share}%"></i><small>${label}</small><b>${loaded ? value : "—"}</b></span>`;
     }).join("");
-    return `<button type="button" class="channel" data-owner="${key}" aria-pressed="${key === owner}" ${loaded ? "" : "disabled"}>
+    return `<button type="button" class="channel" data-owner="${key}" aria-label="${name}，${descriptions.join("；")}" aria-pressed="${key === owner}" ${loaded ? "" : "disabled"}>
       <span class="channel-name"><span class="channel-glyph">${window.LayoutStudy.icons[icon]}</span><span><strong>${name}</strong><span class="channel-code">${code}</span></span></span>
       <span class="channel-metrics">${metrics}</span></button>`;
   }
