@@ -2494,6 +2494,14 @@ html, body {
 .sandbox-empty { align-self: center; color: #646a60; }
 .ev-document dd { overflow-wrap: anywhere; }
 
+#screen-stage .sca-count {
+  background: #5e6059;
+  color: #fff;
+  border-radius: 7px;
+  padding: 1px 4px;
+  font: 550 10px/1.1 var(--latin);
+}
+
 </style>
 
 
@@ -3100,7 +3108,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const volume = Math.max(1, ...s.hours.flatMap(h => [h.debit, h.credit]));
     const axis = `<div class="sca-hours">${s.hours.map(h=>`<span>${h.hour.toString().padStart(2,"0")}</span>`).join("")}</div>`;
     const chart = (content, cls) => `<div class="sca-chart" aria-hidden="true"><div class="${cls}">${content}</div>${axis}</div>`;
-    const dots = s.hours.map(h => `<div class="sca-hour-stems" style="--stem:${10+25*h.events/peak}px">${h.slots.map(n=>`<span class="sca-stem${n?" has-event":""}"><b>${"<i></i>".repeat(Math.min(n,6))}</b></span>`).join("")}</div>`).join("");
+    function slot(count) {
+      // A numbered marker keeps concentrated sandbox events inside the plot.
+      const marks = count > 4 ? `<em class="sca-count">${count}</em>` : "<i></i>".repeat(count);
+      return `<span class="sca-stem${count ? " has-event" : ""}"><b>${marks}</b></span>`;
+    }
+    const dots = s.hours.map(h => {
+      const stem = 6 + 20 * h.events / peak;
+      return `<div class="sca-hour-stems" style="--stem:${stem}px">${h.slots.map(slot).join("")}</div>`;
+    }).join("");
     const bars = s.hours.map((h, i) => `<div class="sca-hour-flow">${["debit","credit"].filter(k=>h[k]).map(k=>`<div class="sca-bar sca-${k}${i===s.hours.length-1?" sca-latest":""}" style="height:${h[k]/volume*48}%"><i style="flex-grow:1"></i></div>`).join("")}</div>`).join("");
     return `<header class="sca-header"><h2>匯款分析</h2><button class="sca-expand" type="button" data-analytics-details aria-haspopup="dialog" aria-label="查看匯款分析明細"><span></span></button></header>
       <div class="sca-row"><div class="sca-copy"><h3>當日事件</h3><div class="sca-inline"><strong>${s.events}</strong><span>${records.length} 筆指令</span></div></div>${chart(dots,"sca-dot-plot")}</div>
