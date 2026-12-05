@@ -59,6 +59,8 @@ h1 { padding-left: 15px; border-left: 1px solid var(--line); font-size: 20px; fo
 .comparison.baseline { grid-template-columns: minmax(0,1fr); }
 .comparison.baseline figure { width: min(100%,940px); }
 .detail-example { width: min(100%,680px); margin-top: 18px; }
+.motion-demo { width: min(100%,1000px); margin-top: 18px; }
+.motion-demo video { display: block; width: 100%; height: auto; }
 figure { min-width: 0; }
 figcaption { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 11px; margin: 0 0 8px; }
 .side-label { color: var(--muted); font-size: 14px; }

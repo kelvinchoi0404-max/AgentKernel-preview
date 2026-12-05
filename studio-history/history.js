@@ -138,6 +138,11 @@
         part.example.replaceChildren(el("figcaption","side-label",heading),shotButton(source,heading,`放大${heading}`));
       }
     }
+    if (part.video) {
+      part.video.poster = localPath(entry.shots[ratio],"shots",".png");
+      part.video.src = localPath(entry.demo[ratio],"clips",".mp4");
+      [part.video.width,part.video.height] = dimensions[ratio];
+    }
     const file = previous
       ? localPath(`pairs/${entry.id}-${ratio}.png`,"pairs",".png")
       : localPath(entry.shots?.[ratio],"shots",".png");
@@ -207,7 +212,18 @@
     node.append(head,notes,comparison);
     const example = entry.example && el("figure","detail-example");
     if (example) node.append(example);
-    const part = {entry,previous:versions[index-1],node,comparison,example,permalink,download,status,fallback};
+    let video;
+    if (entry.demo) {
+      const demo = el("figure","motion-demo");
+      video = el("video");
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "none";
+      video.setAttribute("aria-label",entry.demo.caption);
+      demo.append(el("figcaption","side-label",entry.demo.caption),video);
+      node.append(demo);
+    }
+    const part = {entry,previous:versions[index-1],node,comparison,example,video,permalink,download,status,fallback};
     sections.set(entry.id,part);
     copy.addEventListener("click",() => share(part));
     return node;
