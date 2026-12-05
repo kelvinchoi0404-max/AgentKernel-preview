@@ -2825,7 +2825,7 @@ html, body {
 #screen-stage .sca-inline span, #screen-stage .sca-copy small { font-size: 11px; margin: 0; padding: 0; }
 #screen-stage .sca-dot-plot { height: 46px; }
 #screen-stage .sca-flow-plot { height: 52px; }
-#screen-stage .sca-hours { font-size: 11px; }
+#screen-stage .sca-hours { font-size: 11px; color: #5e6059; }
 
 #screen-stage .task-panel {
   grid-area: tasks;
@@ -2906,6 +2906,7 @@ html, body {
 #screen-stage .task-meta small,
 #screen-stage .task-meta button { font-size: 11px; }
 #screen-stage .task-meta button { min-height: 22px; padding: 1px 9px; }
+#screen-stage .task-card.chosen .task-status { color: #4f5848; }
 #screen-stage .task-empty { grid-column: 1/-1; grid-row: 1/-1; }
 #screen-stage[data-ratio="classic"] .task-card { padding-inline: 8px; }
 #screen-stage[data-ratio="classic"] .task-subject { gap: 4px; }
@@ -3783,7 +3784,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     };
   }
 
-  function draw(records, date) {
+  function draw(records, date, owner = "all") {
     const s = summarize(records, date),
       peak = Math.max(1, ...s.hours.map(h => h.events));
     const volume = Math.max(1, ...s.hours.flatMap(h => [h.debit, h.credit]));
@@ -3799,7 +3800,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return `<div class="sca-hour-stems" style="--stem:${stem}px">${h.slots.map(slot).join("")}</div>`;
     }).join("");
     const bars = s.hours.map((h, i) => `<div class="sca-hour-flow">${["debit","credit"].filter(k=>h[k]).map(k=>`<div class="sca-bar sca-${k}${i===s.hours.length-1?" sca-latest":""}" style="height:${h[k]/volume*48}%"><i style="flex-grow:1"></i></div>`).join("")}</div>`).join("");
-    return `<header class="sca-header"><h2>匯款分析</h2><button class="sca-expand" type="button" data-analytics-details aria-haspopup="dialog" aria-label="查看匯款分析明細"><span></span></button></header>
+    const activity = "#/ledger/activity" + (owner === "all" ? "" : "?owner=" + encodeURIComponent(owner));
+    return `<header class="sca-header"><h2>匯款分析</h2><a class="sca-expand" href="${activity}" aria-label="開啟逐時匯款帳簿"><span></span></a></header>
       <div class="sca-row"><div class="sca-copy"><h3>當日事件</h3><div class="sca-inline"><strong>${s.events}</strong><span>${records.length} 筆指令</span></div></div>${chart(dots,"sca-dot-plot")}</div>
       <div class="sca-row"><div class="sca-copy"><h3>淨在途變動</h3><strong>${fmt(s.net)}</strong><small>期末在途 ${fmt(s.closing)}</small></div>${chart(bars,"sca-flow-plot")}</div>`;
   }
@@ -4011,7 +4013,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       $("ledger").innerHTML = '<header class="ev-ledger-head"><h2>指令帳簿</h2></header><p class="ev-blank">尚未取得匯款資料。</p>';
       return;
     }
-    $("analytics").innerHTML = window.SandboxChart.draw(scope, date);
+    $("analytics").innerHTML = window.SandboxChart.draw(scope, date, owner);
     $("summary").innerHTML = window.StudioEvidence.summary(selected);
     $("ledger").innerHTML = window.StudioEvidence.ledger(scope, selected, ledgerFilter);
     if (selected?.state === "review") $("summary").querySelector(".ev-next p").textContent = selected.reviewFinding?.reason ? `${selected.reviewFinding.reason}。請核對原授權與回執。` : "核對沙盒回執和原授權，等待人工處理。";
@@ -4839,10 +4841,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const d = button.dataset;
     if (d.document && selected) {
       location.hash = "#/ledger/" + encodeURIComponent(selected) + "/" + d.document;
-      return;
-    }
-    if ("analyticsDetails" in d) {
-      location.hash = "#/ledger/activity" + (owner === "all" ? "" : "?owner=" + encodeURIComponent(owner));
       return;
     }
     if (button.id === "new-task") {

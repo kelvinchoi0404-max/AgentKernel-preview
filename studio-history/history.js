@@ -48,12 +48,11 @@
     return svg;
   }
 
-  function shot(side, lazy) {
-    const [width,height] = dimensions[ratio];
+  function shot(source, lazy) {
+    const {width,height,path,alt,marks} = source;
     const frame = el("span","shot-frame");
     frame.style.setProperty("--ratio",String(width/height));
     frame.style.setProperty("--native-width",width + "px");
-    const path = localPath(side.entry.shots?.[ratio],"shots",".png");
     function unavailable() {
       frame.replaceChildren(el("span","shot-unavailable","此版本的截圖暫時無法載入。"));
       const opener = frame.closest("button");
@@ -61,14 +60,14 @@
     }
     if (path) {
       const image = el("img");
-      image.alt = `${side.label} · ${title(side.entry)}，${width} × ${height}`;
+      image.alt = alt;
       image.width = width;
       image.height = height;
       image.loading = lazy ? "lazy" : "eager";
       image.draggable = false;
       image.addEventListener("error",unavailable,{once:true});
       image.src = path;
-      frame.append(image,overlay(side.marks,width,height));
+      frame.append(image,overlay(marks,width,height));
     } else unavailable();
     return frame;
   }
@@ -82,27 +81,38 @@
     });
   }
 
+  function shotButton(source, heading, label) {
+    const button = el("button","shot-button");
+    button.type = "button";
+    button.setAttribute("aria-haspopup","dialog");
+    button.setAttribute("aria-label",label);
+    const frame = shot(source,true);
+    button.disabled = !frame.querySelector("img");
+    button.append(frame);
+    button.addEventListener("click",() => {
+      size = "fit";
+      $("viewer-title").textContent = heading;
+      $("viewer-canvas").replaceChildren(shot(source,false));
+      applySize();
+      button.focus({preventScroll:true});
+      viewer.showModal();
+      $("close").focus({preventScroll:true});
+    });
+    return button;
+  }
+
   function figure(side) {
     const panel = el("figure");
     const caption = el("figcaption");
     caption.append(el("span","side-label",side.label));
     if (side.label === "修改前") caption.append(el("span","side-title",title(side.entry)));
-    const button = el("button","shot-button");
-    button.type = "button";
-    button.setAttribute("aria-haspopup","dialog");
-    button.setAttribute("aria-label",`放大${side.label}截圖，${title(side.entry)}`);
-    const frame = shot(side,true);
-    button.disabled = !frame.querySelector("img");
-    button.append(frame);
-    button.addEventListener("click",() => {
-      size = "fit";
-      $("viewer-title").textContent = side.label + " · " + title(side.entry);
-      $("viewer-canvas").replaceChildren(shot(side,false));
-      applySize();
-      viewer.showModal();
-      $("close").focus({preventScroll:true});
-    });
-    panel.append(caption,button);
+    const [width,height] = dimensions[ratio];
+    const heading = side.label + " · " + title(side.entry);
+    const source = {
+      path:localPath(side.entry.shots?.[ratio],"shots",".png"), width,height,marks:side.marks,
+      alt:`${heading}，${width} × ${height}`
+    };
+    panel.append(caption,shotButton(source,heading,`放大${side.label}截圖，${title(side.entry)}`));
     return panel;
   }
 
@@ -115,16 +125,15 @@
     comparison.replaceChildren(...panels);
     if (part.example) {
       const detail = entry.example[ratio];
-      const image = el("img");
-      image.src = localPath(detail.image,"examples",".png");
-      image.width = detail.width;
-      image.height = detail.height;
-      image.alt = entry.example.alt;
-      image.loading = "lazy";
-      const frame = el("span","shot-frame");
-      frame.style.setProperty("--ratio",String(detail.width/detail.height));
-      frame.append(image,overlay(detail.marks,detail.width,detail.height));
-      part.example.replaceChildren(el("figcaption","side-label",entry.example.title),frame);
+      part.example.hidden = !detail;
+      if (detail) {
+        const source = {
+          path:localPath(detail.image,"examples",".png"), width:detail.width,height:detail.height,
+          marks:detail.marks,alt:entry.example.alt
+        };
+        const heading = entry.example.title;
+        part.example.replaceChildren(el("figcaption","side-label",heading),shotButton(source,heading,`放大${heading}`));
+      }
     }
     const file = previous
       ? localPath(`pairs/${entry.id}-${ratio}.png`,"pairs",".png")
@@ -215,7 +224,7 @@
     document.querySelectorAll("[data-ratio]").forEach(b => b.setAttribute("aria-pressed",String(b.dataset.ratio === ratio)));
     document.querySelectorAll("[data-rings]").forEach(b => {
       b.setAttribute("aria-pressed",String(rings));
-      b.disabled = !document.querySelector(".comparison ellipse");
+      b.disabled = !document.querySelector(".revision ellipse");
     });
   }
 
