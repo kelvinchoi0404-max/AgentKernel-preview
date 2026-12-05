@@ -214,10 +214,11 @@
       const sources = el("p","revision-sources");
       sources.append(el("span","","館藏來源"));
       for (const source of entry.sources) {
-        if (!source || typeof source.label !== "string" || !source.label.trim() ||
-            typeof source.href !== "string" || !source.href.startsWith("https://")) continue;
+        if (!source || typeof source.label !== "string" || !source.label.trim() || typeof source.href !== "string") continue;
+        const href = localPath(source.href,"documents",".jpg") || (source.href.startsWith("https://") && source.href);
+        if (!href) continue;
         const link = el("a","",source.label);
-        link.href = source.href;
+        link.href = href;
         sources.append(link);
       }
       if (sources.childElementCount > 1) notes.after(sources);

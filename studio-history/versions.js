@@ -2167,11 +2167,19 @@ window.StudioRevisions = [
     "sources": [
       {
         "label": "1870 年銀行支票原圖",
-        "href": "https://ids.si.edu/ids/deliveryService?id=NPM-2011_2005_710a&max=1200"
+        "href": "documents/bank-check-1870.jpg"
+      },
+      {
+        "label": "支票館藏資料",
+        "href": "https://api.si.edu/openaccess/api/v1.0/content/edanmdm:npm_2011.2005.710?api_key=DEMO_KEY"
       },
       {
         "label": "1937 年簽收單原圖",
-        "href": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2011_57_41_2_001&max=1200"
+        "href": "documents/signed-receipt-1937.jpg"
+      },
+      {
+        "label": "簽收單館藏資料",
+        "href": "https://api.si.edu/openaccess/api/v1.0/content/edanmdm:nmaahc_2011.57.41.2?api_key=DEMO_KEY"
       }
     ],
     "archive": "archive/handoff-media.html",
@@ -3542,6 +3550,285 @@ window.StudioRevisions = [
       "caption": "在原指令授權頁切換匯款，查看香港、在途及深圳餘額，再核對執行分錄。",
       "wide": "clips/balanced-frames-wide.mp4",
       "classic": "clips/balanced-frames-classic.mp4"
+    }
+  },
+  {
+    "id": "portrait-framing",
+    "title": "交接人像的取景",
+    "date": "2026-12-05T22:10:10+08:00",
+    "notes": [
+      "人像選擇移到「交接摘要」標題右側，照片底邊留給嘴部與下巴。兩種畫幅都沿用原來的照片尺寸。",
+      "逐張檢視十八張人像，單獨調整其中七張的垂直取景。切換時，前後兩張照片各自沿用自己的取景位置。",
+      "此處修改前後均為 WMC-004 的第二張人像。第十五版附有全部十八張選項。",
+      "畫冊可直接查看兩張完整的史密森館藏紙本照片，並附館方藏品資料。"
+    ],
+    "archive": "archive/portrait-framing.html",
+    "shots": {
+      "wide": "shots/portrait-framing-wide.png",
+      "classic": "shots/portrait-framing-classic.png"
+    },
+    "marks": {
+      "wide": {
+        "before": [
+          {
+            "cx": 172,
+            "cy": 439,
+            "rx": 171,
+            "ry": 112
+          },
+          {
+            "cx": 129,
+            "cy": 509,
+            "rx": 115,
+            "ry": 22
+          }
+        ],
+        "after": [
+          {
+            "cx": 172,
+            "cy": 439,
+            "rx": 171,
+            "ry": 112
+          },
+          {
+            "cx": 257,
+            "cy": 326,
+            "rx": 67,
+            "ry": 22
+          }
+        ]
+      },
+      "classic": {
+        "before": [
+          {
+            "cx": 114,
+            "cy": 357,
+            "rx": 114,
+            "ry": 76
+          },
+          {
+            "cx": 105,
+            "cy": 401,
+            "rx": 99,
+            "ry": 19
+          }
+        ],
+        "after": [
+          {
+            "cx": 114,
+            "cy": 357,
+            "rx": 114,
+            "ry": 76
+          },
+          {
+            "cx": 159,
+            "cy": 278,
+            "rx": 58,
+            "ry": 19
+          }
+        ]
+      }
+    },
+    "comparisonShots": {
+      "wide": {
+        "before": "cases/portrait-framing-before-wide.png",
+        "after": "cases/portrait-framing-after-wide.png"
+      },
+      "classic": {
+        "before": "cases/portrait-framing-before-classic.png",
+        "after": "cases/portrait-framing-after-classic.png"
+      }
+    },
+    "example": {
+      "title": "七張人像 · 同一選擇的取景對照",
+      "alt": "逐筆比較七張已調整取景的交接人像。同一行的左右兩圖來自相同匯款和人像選擇，圈出原先被切換列遮住或接近下緣的面部位置；新控件移至標題右側。",
+      "wide": {
+        "image": "examples/portrait-framing-wide.png",
+        "width": 741,
+        "height": 1695,
+        "marks": [
+          {
+            "cx": 276,
+            "cy": 238,
+            "rx": 43,
+            "ry": 26
+          },
+          {
+            "cx": 584,
+            "cy": 225,
+            "rx": 43,
+            "ry": 26
+          },
+          {
+            "cx": 282,
+            "cy": 472,
+            "rx": 43,
+            "ry": 26
+          },
+          {
+            "cx": 590,
+            "cy": 465,
+            "rx": 43,
+            "ry": 26
+          },
+          {
+            "cx": 278,
+            "cy": 701,
+            "rx": 51,
+            "ry": 32
+          },
+          {
+            "cx": 586,
+            "cy": 687,
+            "rx": 51,
+            "ry": 32
+          },
+          {
+            "cx": 290,
+            "cy": 945,
+            "rx": 42,
+            "ry": 22
+          },
+          {
+            "cx": 598,
+            "cy": 930,
+            "rx": 42,
+            "ry": 22
+          },
+          {
+            "cx": 270,
+            "cy": 1180,
+            "rx": 45,
+            "ry": 25
+          },
+          {
+            "cx": 578,
+            "cy": 1170,
+            "rx": 45,
+            "ry": 25
+          },
+          {
+            "cx": 276,
+            "cy": 1412,
+            "rx": 44,
+            "ry": 26
+          },
+          {
+            "cx": 584,
+            "cy": 1407,
+            "rx": 44,
+            "ry": 26
+          },
+          {
+            "cx": 278,
+            "cy": 1646,
+            "rx": 46,
+            "ry": 25
+          },
+          {
+            "cx": 586,
+            "cy": 1641,
+            "rx": 46,
+            "ry": 25
+          }
+        ]
+      },
+      "classic": {
+        "image": "examples/portrait-framing-classic.png",
+        "width": 547,
+        "height": 1240,
+        "marks": [
+          {
+            "cx": 225,
+            "cy": 183,
+            "rx": 29,
+            "ry": 17
+          },
+          {
+            "cx": 436,
+            "cy": 174,
+            "rx": 29,
+            "ry": 17
+          },
+          {
+            "cx": 229,
+            "cy": 352,
+            "rx": 29,
+            "ry": 17
+          },
+          {
+            "cx": 440,
+            "cy": 348,
+            "rx": 29,
+            "ry": 17
+          },
+          {
+            "cx": 226,
+            "cy": 518,
+            "rx": 34,
+            "ry": 22
+          },
+          {
+            "cx": 437,
+            "cy": 509,
+            "rx": 34,
+            "ry": 22
+          },
+          {
+            "cx": 234,
+            "cy": 694,
+            "rx": 28,
+            "ry": 15
+          },
+          {
+            "cx": 445,
+            "cy": 684,
+            "rx": 28,
+            "ry": 15
+          },
+          {
+            "cx": 221,
+            "cy": 864,
+            "rx": 30,
+            "ry": 16
+          },
+          {
+            "cx": 432,
+            "cy": 857,
+            "rx": 30,
+            "ry": 16
+          },
+          {
+            "cx": 225,
+            "cy": 1033,
+            "rx": 30,
+            "ry": 17
+          },
+          {
+            "cx": 436,
+            "cy": 1029,
+            "rx": 30,
+            "ry": 17
+          },
+          {
+            "cx": 226,
+            "cy": 1202,
+            "rx": 31,
+            "ry": 17
+          },
+          {
+            "cx": 437,
+            "cy": 1198,
+            "rx": 31,
+            "ry": 17
+          }
+        ]
+      }
+    },
+    "demo": {
+      "caption": "在新版標題列切換十八張人像，查看每張交接照片的完整取景。",
+      "wide": "clips/portrait-framing-wide.mp4",
+      "classic": "clips/portrait-framing-classic.mp4"
     }
   }
 ];
