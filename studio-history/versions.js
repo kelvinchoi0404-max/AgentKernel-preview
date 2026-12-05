@@ -2166,12 +2166,12 @@ window.StudioRevisions = [
     ],
     "sources": [
       {
-        "label": "1870 年銀行支票",
-        "href": "https://postalmuseum.si.edu/object/npm_2011.2005.710"
+        "label": "1870 年銀行支票原圖",
+        "href": "https://ids.si.edu/ids/deliveryService?id=NPM-2011_2005_710a&max=1200"
       },
       {
-        "label": "1937 年簽收單",
-        "href": "https://nmaahc.si.edu/object/nmaahc_2011.57.41.2"
+        "label": "1937 年簽收單原圖",
+        "href": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2011_57_41_2_001&max=1200"
       }
     ],
     "archive": "archive/handoff-media.html",
@@ -3035,6 +3035,308 @@ window.StudioRevisions = [
       "caption": "切換授權金額與三處餘額，查看有兩筆及尚無分錄的執行紀錄。",
       "wide": "clips/ledger-balances-wide.mp4",
       "classic": "clips/ledger-balances-classic.mp4"
+    }
+  },
+  {
+    "id": "portrait-library",
+    "title": "交接人像選擇",
+    "date": "2026-12-05T22:03:32+08:00",
+    "notes": [
+      "每筆匯款可選三張示意人像。原有六張以外，新增十二張不同年齡、外貌及工作背景的人像。",
+      "在交接照片左下角切換，該筆待辦與指令帳簿的頭像會一起更新。選擇儲存在目前瀏覽器，隊友可各自選擇。",
+      "對照圖使用同一筆 WMC-004，左圖是初始人像，右圖是第二張；下方可以查看六筆匯款的全部十八張人像。"
+    ],
+    "archive": "archive/portrait-library.html",
+    "shots": {
+      "wide": "shots/portrait-library-wide.png",
+      "classic": "shots/portrait-library-classic.png"
+    },
+    "marks": {
+      "wide": {
+        "before": [
+          {
+            "cx": 172,
+            "cy": 439,
+            "rx": 171,
+            "ry": 112
+          },
+          {
+            "cx": 94,
+            "cy": 511,
+            "rx": 62,
+            "ry": 13
+          },
+          {
+            "cx": 1331,
+            "cy": 366,
+            "rx": 19,
+            "ry": 19
+          },
+          {
+            "cx": 363,
+            "cy": 726,
+            "rx": 21,
+            "ry": 20
+          }
+        ],
+        "after": [
+          {
+            "cx": 172,
+            "cy": 439,
+            "rx": 171,
+            "ry": 112
+          },
+          {
+            "cx": 129,
+            "cy": 509,
+            "rx": 115,
+            "ry": 22
+          },
+          {
+            "cx": 1331,
+            "cy": 366,
+            "rx": 19,
+            "ry": 19
+          },
+          {
+            "cx": 363,
+            "cy": 726,
+            "rx": 21,
+            "ry": 20
+          }
+        ]
+      },
+      "classic": {
+        "before": [
+          {
+            "cx": 114,
+            "cy": 357,
+            "rx": 114,
+            "ry": 76
+          },
+          {
+            "cx": 73,
+            "cy": 404,
+            "rx": 53,
+            "ry": 11
+          },
+          {
+            "cx": 853,
+            "cy": 312,
+            "rx": 17,
+            "ry": 17
+          },
+          {
+            "cx": 250,
+            "cy": 620,
+            "rx": 18,
+            "ry": 18
+          }
+        ],
+        "after": [
+          {
+            "cx": 114,
+            "cy": 357,
+            "rx": 114,
+            "ry": 76
+          },
+          {
+            "cx": 105,
+            "cy": 401,
+            "rx": 99,
+            "ry": 19
+          },
+          {
+            "cx": 853,
+            "cy": 312,
+            "rx": 17,
+            "ry": 17
+          },
+          {
+            "cx": 250,
+            "cy": 620,
+            "rx": 18,
+            "ry": 18
+          }
+        ]
+      }
+    },
+    "comparisonShots": {
+      "wide": {
+        "before": "cases/portrait-library-before-wide.png",
+        "after": "cases/portrait-library-after-wide.png"
+      },
+      "classic": {
+        "before": "cases/portrait-library-before-classic.png",
+        "after": "cases/portrait-library-after-classic.png"
+      }
+    },
+    "example": {
+      "title": "六筆匯款的本機示意人像選擇",
+      "alt": "六筆業務按編號排列，每筆顯示初始人像與兩個本機備選。",
+      "wide": {
+        "image": "examples/portrait-library-wide.png",
+        "width": 1230,
+        "height": 938,
+        "marks": [
+          {
+            "cx": 317,
+            "cy": 266,
+            "rx": 41,
+            "ry": 59
+          },
+          {
+            "cx": 506,
+            "cy": 266,
+            "rx": 41,
+            "ry": 59
+          },
+          {
+            "cx": 913,
+            "cy": 266,
+            "rx": 41,
+            "ry": 59
+          },
+          {
+            "cx": 1102,
+            "cy": 266,
+            "rx": 41,
+            "ry": 59
+          },
+          {
+            "cx": 317,
+            "cy": 520,
+            "rx": 41,
+            "ry": 59
+          },
+          {
+            "cx": 506,
+            "cy": 520,
+            "rx": 41,
+            "ry": 59
+          },
+          {
+            "cx": 913,
+            "cy": 520,
+            "rx": 41,
+            "ry": 59
+          },
+          {
+            "cx": 1102,
+            "cy": 520,
+            "rx": 41,
+            "ry": 59
+          },
+          {
+            "cx": 317,
+            "cy": 773,
+            "rx": 41,
+            "ry": 59
+          },
+          {
+            "cx": 506,
+            "cy": 773,
+            "rx": 41,
+            "ry": 59
+          },
+          {
+            "cx": 913,
+            "cy": 773,
+            "rx": 41,
+            "ry": 59
+          },
+          {
+            "cx": 1102,
+            "cy": 773,
+            "rx": 41,
+            "ry": 59
+          }
+        ]
+      },
+      "classic": {
+        "image": "examples/portrait-library-classic.png",
+        "width": 735,
+        "height": 1674,
+        "marks": [
+          {
+            "cx": 368,
+            "cy": 248,
+            "rx": 50,
+            "ry": 60
+          },
+          {
+            "cx": 599,
+            "cy": 248,
+            "rx": 50,
+            "ry": 60
+          },
+          {
+            "cx": 368,
+            "cy": 502,
+            "rx": 50,
+            "ry": 60
+          },
+          {
+            "cx": 599,
+            "cy": 502,
+            "rx": 50,
+            "ry": 60
+          },
+          {
+            "cx": 368,
+            "cy": 756,
+            "rx": 50,
+            "ry": 60
+          },
+          {
+            "cx": 599,
+            "cy": 756,
+            "rx": 50,
+            "ry": 60
+          },
+          {
+            "cx": 368,
+            "cy": 1010,
+            "rx": 50,
+            "ry": 60
+          },
+          {
+            "cx": 599,
+            "cy": 1010,
+            "rx": 50,
+            "ry": 60
+          },
+          {
+            "cx": 368,
+            "cy": 1264,
+            "rx": 50,
+            "ry": 60
+          },
+          {
+            "cx": 599,
+            "cy": 1264,
+            "rx": 50,
+            "ry": 60
+          },
+          {
+            "cx": 368,
+            "cy": 1518,
+            "rx": 50,
+            "ry": 60
+          },
+          {
+            "cx": 599,
+            "cy": 1518,
+            "rx": 50,
+            "ry": 60
+          }
+        ]
+      }
+    },
+    "demo": {
+      "caption": "六筆匯款選擇示意人像，查看交接摘要、待辦與帳簿同步換圖。",
+      "wide": "clips/portrait-library-wide.mp4",
+      "classic": "clips/portrait-library-classic.mp4"
     }
   }
 ];
