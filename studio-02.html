@@ -2697,7 +2697,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return `<article class="ev-sheet" aria-label="所選指令明細">
       <div class="ev-sheet-head">
         <div><small>指令明細</small><div class="ev-sheet-id"><h3>${h(record.id)}</h3><span class="ev-state">${state(record)}</span></div></div>
-        <div><small>跟進角色</small><strong class="ev-owner">${h(record.owner)}</strong></div>
+        <div><small>${record.counterparty ? '交易對手' : '跟進角色'}</small><strong class="ev-owner">${h(record.counterparty?.name || record.owner)}</strong></div>
         <div><small>最後更新</small><time class="ev-sheet-time" datetime="${h(record.date)}T${h(record.time)}:00+08:00">${h(record.date)}<b>${h(record.time)}</b></time></div>
       </div>
       <div class="ev-balance-grid">${cells}

@@ -336,7 +336,7 @@ h1:focus-visible { outline: none; }
 .rc-group ul { display: grid; gap: 5px; list-style: none; margin: 0; padding: 0; }
 .rc-row {
   display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(0,auto) 20px;
+  grid-template-columns: 34px minmax(0,1fr) minmax(0,auto) 20px;
   align-items: center;
   gap: 1px 10px;
   min-height: 57px;
@@ -349,10 +349,12 @@ h1:focus-visible { outline: none; }
   line-height: 1.25;
 }
 .rc-row-id { font-size: 21px; font-weight: 550; letter-spacing: -.025em; }
+.rc-row-face { display: block; width: 34px; height: 34px; object-fit: cover; border-radius: 50%; }
+.rc-row:has(.rc-row-reason) .rc-row-face { grid-row: 1 / 3; }
 .rc-row-account { font-size: 17px; color: #d2d8cc; }
 .rc-row-arrow { display: flex; justify-content: end; visibility: hidden; }
 .rc-row-arrow svg { width: 18px; height: 18px; }
-.rc-row-reason { grid-column: 1 / -1; font-size: 15px; color: #dce1d4; }
+.rc-row-reason { grid-column: 2 / -1; font-size: 15px; color: #dce1d4; }
 .rc-row:hover { background: #474e46; }
 .rc-row[aria-current="page"] { color: var(--rc-ink); background: var(--rc-blue); }
 .rc-row[aria-current="page"] :is(.rc-row-account, .rc-row-reason) { color: #34453f; }
@@ -4061,6 +4063,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       time: "—"
     };
     const raw = d.balances_minor;
+    const party = d.counterparty;
+    const counterparty = typeof party?.id === "string" && party.id.trim() &&
+      typeof party.name === "string" && party.name.trim() ? {id: party.id.trim(), name: party.name.trim()} : null;
     const legs = d.legs.map(l => {
       if (l.kind !== "debit" && l.kind !== "credit") throw new Error("沙盒分錄類型無法識別。");
       return {
@@ -4071,6 +4076,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     });
     return {
       id: d.business_ref,
+      counterparty,
       title: String(row.title || d.business_ref),
       owner: row.status === d.status ? (row.owner || owners[d.status]) : owners[d.status],
       state: states[d.status],
@@ -4276,7 +4282,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     };
   }
 
-  function draw(records, date, owner = "all") {
+  function draw(records, date, owner = "all", showDate = false) {
     const s = summarize(records, date),
       peak = Math.max(1, ...s.hours.map(h => h.events));
     const volume = Math.max(1, ...s.hours.flatMap(h => [h.debit, h.credit]));
@@ -4294,7 +4300,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const bars = s.hours.map((h, i) => `<div class="sca-hour-flow">${["debit","credit"].filter(k=>h[k]).map(k=>`<div class="sca-bar sca-${k}${i===s.hours.length-1?" sca-latest":""}" style="height:${h[k]/volume*48}%"><i style="flex-grow:1"></i></div>`).join("")}</div>`).join("");
     const activity = "#/ledger/activity" + (owner === "all" ? "" : "?owner=" + encodeURIComponent(owner));
     return `<header class="sca-header"><h2>匯款分析</h2><a class="sca-expand" href="${activity}" aria-label="開啟逐時匯款帳簿"><span></span></a></header>
-      <div class="sca-row"><div class="sca-copy"><h3>當日事件</h3><div class="sca-inline"><strong>${s.events}</strong><span>${records.length} 筆指令</span></div></div>${chart(dots,"sca-dot-plot")}</div>
+      <div class="sca-row"><div class="sca-copy"><h3>${showDate ? escape(date.slice(5).replace("-", "/")) + " 事件" : "當日事件"}</h3><div class="sca-inline"><strong>${s.events}</strong><span>${records.length} 筆指令</span></div></div>${chart(dots,"sca-dot-plot")}</div>
       <div class="sca-row"><div class="sca-copy"><h3>淨在途變動</h3><strong>${fmt(s.net)}</strong><small>期末在途 ${fmt(s.closing)}</small></div>${chart(bars,"sca-flow-plot")}</div>`;
   }
 
@@ -4374,7 +4380,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     return `<article class="ev-sheet" aria-label="所選指令明細">
       <div class="ev-sheet-head">
         <div><small>指令明細</small><div class="ev-sheet-id"><h3>${h(record.id)}</h3><span class="ev-state">${state(record)}</span></div></div>
-        <div><small>跟進角色</small><strong class="ev-owner">${h(record.owner)}</strong></div>
+        <div><small>${record.counterparty ? '交易對手' : '跟進角色'}</small><strong class="ev-owner">${h(record.counterparty?.name || record.owner)}</strong></div>
         <div><small>最後更新</small><time class="ev-sheet-time" datetime="${h(record.date)}T${h(record.time)}:00+08:00">${h(record.date)}<b>${h(record.time)}</b></time></div>
       </div>
       <div class="ev-balance-grid">${cells}
@@ -4437,34 +4443,104 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     [portraits[3][2], 26], [portraits[4][1], 26], [portraits[4][2], 20],
     [portraits[5][2], 17]
   ]);
+  const faces = portraits.flat();
+  const identities = new Map();
+  const defaults = new Map();
   let lastCoverPosition = 13;
   const temporary = new Map();
   const pending = new Map();
   let workspace = "shared-demo";
 
-  function choices(reference) {
+  function hashOf(reference) {
     let hash = 0;
     for (const character of reference) {
       hash = (Math.imul(hash, 31) + character.codePointAt(0)) >>> 0;
     }
-    return portraits[hash % portraits.length];
+    return hash;
   }
 
-  function key(reference) {
-    return "agentkernel:studio:portrait:v1:" + JSON.stringify([workspace, reference]);
+  function identity(reference) {
+    return identities.get(reference) || "case:" + reference;
   }
 
-  function position(storageKey) {
+  function key(kind, id) {
+    return "agentkernel:studio:portrait:" + kind + ":" + JSON.stringify([workspace, id]);
+  }
+
+  function stored(storageKey) {
     if (temporary.has(storageKey)) return temporary.get(storageKey);
     try {
       const value = localStorage.getItem(storageKey);
-      if (value === "1" || value === "2") return Number(value);
-    } catch { /* Use the default until a choice is made in this session. */ }
-    return 0;
+      if (value !== null && /^(0|[1-9]\d?)$/.test(value) && Number(value) < faces.length) return Number(value);
+    } catch { /* Local storage may be unavailable. */ }
+    return null;
+  }
+
+  function save(storageKey, index) {
+    try {
+      localStorage.setItem(storageKey, String(index));
+      temporary.delete(storageKey);
+      return true;
+    } catch {
+      temporary.set(storageKey, index);
+      return false;
+    }
+  }
+
+  function legacyFace(reference) {
+    const variant = stored(key("v1", reference));
+    return variant === 1 || variant === 2 ? (hashOf(reference) % portraits.length) * 3 + variant : null;
+  }
+
+  function useWorkspace(value, records = []) {
+    workspace = value;
+    identities.clear();
+    defaults.clear();
+    for (const record of records) {
+      identities.set(record.id, record.counterparty ? "party:" + record.counterparty.id : "case:" + record.id);
+    }
+    const ids = [...new Set(identities.values())].sort();
+    const uses = Array(faces.length).fill(0);
+    // Reserve existing cases before assigning new arrivals. An old explicit
+    // choice keeps its photo when a browser first opens the larger catalogue.
+    for (const [reference, id] of identities) {
+      if (defaults.has(id)) continue;
+      const storageKey = key("default-v2", id);
+      const existing = stored(storageKey);
+      const prior = existing ?? stored(key("choice-v2", id)) ?? legacyFace(reference);
+      if (prior === null) continue;
+      defaults.set(id, prior);
+      uses[prior]++;
+      if (existing === null) save(storageKey, prior);
+    }
+    for (const id of ids) {
+      if (defaults.has(id)) continue;
+      const leastUsed = Math.min(...uses);
+      let index = hashOf(id) % faces.length;
+      // Five visits every slot in the eighteen-photo catalogue before repeating.
+      while (uses[index] !== leastUsed) index = (index + 5) % faces.length;
+      defaults.set(id, index);
+      uses[index]++;
+      save(key("default-v2", id), index);
+    }
+  }
+
+  function selectedFace(reference) {
+    const id = identity(reference);
+    const selected = stored(key("choice-v2", id));
+    if (selected !== null) return selected;
+    return legacyFace(reference) ?? defaults.get(id) ?? hashOf(id) % faces.length;
+  }
+
+  function choices(reference, face) {
+    const first = defaults.get(identity(reference)) ?? face;
+    const group = face - face % 3;
+    const start = first - first % 3 === group ? first % 3 : 0;
+    return [0, 1, 2].map(step => group + (start + step) % 3);
   }
 
   function source(reference) {
-    return choices(reference)[position(key(reference))];
+    return faces[selectedFace(reference)];
   }
 
   function frameCover(cover, url) {
@@ -4475,8 +4551,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   }
 
   function showChoice(reference, url, index) {
-    for (const image of document.querySelectorAll("#overview-page img[data-portrait-ref]")) {
-      if (image.dataset.portraitRef !== reference || image.getAttribute("src") === url) continue;
+    const id = identity(reference);
+    for (const image of document.querySelectorAll("img[data-portrait-ref]")) {
+      if (identity(image.dataset.portraitRef) !== id || image.getAttribute("src") === url) continue;
       // The motion controller can keep the previous decoded cover while the new one fades in.
       if (image.parentElement.classList.contains("ev-photo")) frameCover(image.parentElement, url);
       const next = image.cloneNode(false);
@@ -4485,26 +4562,27 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       image.replaceWith(next);
     }
     const picker = document.querySelector("#summary .portrait-cycle");
-    if (picker?.dataset.portraitRef === reference) {
-      updateLabel(picker, reference, index);
+    if (picker && identity(picker.dataset.portraitRef) === id) {
+      updateLabel(picker, picker.dataset.portraitRef, index);
     }
   }
 
   async function change(reference, step) {
-    const storageKey = key(reference);
-    const options = choices(reference);
-    const current = pending.get(storageKey)?.index ?? position(storageKey);
-    const index = (current + step + options.length) % options.length;
-    const request = {index};
+    const storageKey = key("choice-v2", identity(reference));
+    const current = pending.get(storageKey)?.face ?? selectedFace(reference);
+    const options = choices(reference, current);
+    const index = (options.indexOf(current) + step + options.length) % options.length;
+    const face = options[index];
+    const request = {face};
     pending.set(storageKey, request);
     const image = new Image();
-    image.src = options[index];
+    image.src = faces[face];
     try {
       await image.decode();
     } catch {
       if (pending.get(storageKey) === request) {
         pending.delete(storageKey);
-        if (storageKey === key(reference) &&
+        if (storageKey === key("choice-v2", identity(reference)) &&
             document.querySelector("#overview-page:not([hidden]) .portrait-cycle")?.dataset.portraitRef === reference) {
           document.getElementById("live").textContent = "未能載入所選人像，可重新選擇。";
         }
@@ -4514,16 +4592,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     if (pending.get(storageKey) !== request) return;
     pending.delete(storageKey);
     let feedback = `${reference} 示意人像，第 ${index + 1} 張，共 3 張。`;
-    try {
-      if (index === 0) localStorage.removeItem(storageKey);
-      else localStorage.setItem(storageKey, String(index));
-      temporary.delete(storageKey);
-    } catch {
-      temporary.set(storageKey, index);
-      feedback += "瀏覽器未能儲存，本次已套用。";
-    }
-    if (key(reference) === storageKey) {
-      showChoice(reference, options[index], index);
+    if (!save(storageKey, face)) feedback += "瀏覽器未能儲存，本次已套用。";
+    if (key("choice-v2", identity(reference)) === storageKey) {
+      showChoice(reference, faces[face], index);
       if (document.querySelector("#overview-page:not([hidden]) .portrait-cycle")?.dataset.portraitRef === reference) {
         document.getElementById("live").textContent = feedback;
       }
@@ -4541,7 +4612,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     button.type = "button";
     button.dataset.portraitRef = reference;
     button.title = "切換示意人像，選擇儲存於本機";
-    updateLabel(button, reference, position(key(reference)));
+    const face = selectedFace(reference);
+    updateLabel(button, reference, choices(reference, face).indexOf(face));
     button.addEventListener("click", () => change(reference, 1));
     cover.querySelector(".ev-photo-caption").replaceWith(button);
   }
@@ -4571,7 +4643,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     }
   }
 
-  window.ScreenPeople = {source, apply, useWorkspace(value) { workspace = value; }};
+  window.ScreenPeople = {source, apply, useWorkspace};
 })();
 
 </script>
@@ -4621,7 +4693,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   }
 
   function render({records, scope = [], rows = [], selected, owner = "all", ledgerFilter = "all",
-    tasks = [], taskFilter = "all", taskId = null, date, initialError = ""}) {
+    tasks = [], taskFilter = "all", taskId = null, date, readDate, initialError = ""}) {
     const loaded = Array.isArray(records);
     const all = records || [];
     const closed = all.filter(record => record.state === "settled").length;
@@ -4657,7 +4729,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     $("task-cards").innerHTML = visible.map(task =>
       taskCard(task, byId.get(task.record), task.id === chosenId)
     ).join("") || '<p class="task-empty">目前沒有可顯示的待辦。</p>';
-    $("analytics").innerHTML = window.SandboxChart.draw(scope, date, owner);
+    $("analytics").innerHTML = window.SandboxChart.draw(scope, date, owner, date !== readDate);
     $("summary").innerHTML = window.StudioEvidence.summary(selected);
     $("ledger").innerHTML = window.StudioEvidence.ledger(scope, selected, ledgerFilter);
     window.ScreenPeople.apply(selected);
@@ -4708,7 +4780,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     return matches.map(record => {
       const chosen = record.id === selected?.id;
       return `<a href="${href(record.id, view)}" class="sl-list-row" ${chosen ? 'aria-current="page"' : ""}>
-        <img class="sl-row-portrait" src="${h(window.ScreenPeople.source(record.id))}" alt="" width="42" height="42">
+        <img class="sl-row-portrait" data-portrait-ref="${h(record.id)}" src="${h(window.ScreenPeople.source(record.id))}" alt="" width="42" height="42">
         <span class="sl-list-id">${h(record.id)}</span><strong>${money(record.amount)}</strong>
         <span class="sl-list-route">${h(record.title)}</span><span class="sl-list-status" data-state="${h(record.state)}">${status(record)}</span>
       </a>`;
@@ -4756,7 +4828,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const updated = dateTime(record);
     return `<header class="sl-brief">
       <div><div class="sl-heading-id"><h2>${h(record.id)}</h2><span class="sl-status" data-state="${h(record.state)}">${status(record)}</span></div>
-        <p>${h(record.title)} <span>·</span> ${h(record.owner)}</p></div>
+        <p>${h(record.title)} <span>·</span> ${h(record.owner)}${record.counterparty ? ` <span>·</span> 交易對手 ${h(record.counterparty.name)}` : ""}</p></div>
       <div class="sl-brief-amount"><span>匯款金額 · 人民幣</span><strong>¥ ${money(record.amount)}</strong></div>
     </header>
     <div class="sl-view-bar"><nav class="sl-views" aria-label="匯款文件">
@@ -4769,7 +4841,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
   function matchesSearch(record) {
     const term = query.trim().toLowerCase();
-    return [record.id, record.title, record.payer, record.receiver, record.tx,
+      return [record.id, record.title, record.counterparty?.name, record.payer, record.receiver, record.tx,
       record.authorization.payer_ref, record.authorization.recipient_ref]
         .some(value => String(value || "").toLowerCase().includes(term));
   }
@@ -4877,6 +4949,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         <h2 id="rc-group-${state}"><span class="rc-group-title">${window.ScreenIcons.get(icon)}${name}</span><span class="rc-count">${rows.length} 筆</span></h2>
         <ul>${rows.map(r => `<li><a class="rc-row" href="${route("reconcile",r.id)}"
           ${selected?.id === r.id ? 'aria-current="page"' : ''}>
+          <img class="rc-row-face" data-portrait-ref="${h(r.id)}" src="${h(window.ScreenPeople.source(r.id))}" alt="" width="34" height="34">
           <span class="rc-row-id">${h(r.id)}</span><span class="rc-row-account">${h(r.authorization.recipient_ref)}</span>
           <span class="rc-row-arrow">${window.ScreenIcons.get("arrow")}</span>
           ${state === "review" && r.reviewFinding?.reason ? `<span class="rc-row-reason">${h(r.reviewFinding.reason)}</span>` : ""}
@@ -5025,6 +5098,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     if (record) {
       const photo = document.createElement("img");
       photo.alt = "";
+      photo.dataset.portraitRef = record.id;
       photo.loading = "lazy";
       photo.decoding = "async";
       photo.src = window.ScreenPeople.source(record.id);
@@ -5072,7 +5146,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const terms = search.value.trim().normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
     const matching = tasks.filter(task => {
       const record = records.get(task.record);
-      const detail = [task.title, task.record, record?.owner, record?.title, record?.payer, record?.receiver];
+      const detail = [task.title, task.record, record?.owner, record?.counterparty?.name, record?.title, record?.payer, record?.receiver];
       const value = detail.join(" ").normalize("NFKC").toLowerCase();
       return terms.every(term => value.includes(term));
     });
@@ -5323,7 +5397,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const legacy = `agentkernel:screen-notes:v2:${source.type}:${snapshot.workspace}`;
     // The shared demo can be reseeded on deployment. Its business references stay stable.
     const shared = source.type === "shared" && snapshot.mode === "sandbox";
-    window.ScreenPeople.useWorkspace(shared ? "shared-demo" : source.type + ":" + snapshot.workspace);
     storageKey = shared ? "agentkernel:studio:shared-demo:notes:v3" : legacy;
     let saved = {};
     try {
@@ -5380,7 +5453,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
   function renderOverview(initialError = "") {
     window.ScreenOriginal.render({records: snapshot?.records, scope: scope(), rows: list(), selected: current(),
-      owner, ledgerFilter, tasks, taskFilter, taskId, date: snapshot?.asOf.date, initialError});
+      owner, ledgerFilter, tasks, taskFilter, taskId, date: snapshot?.activityDate,
+      readDate: snapshot?.asOf.date, initialError});
   }
 
   function render() {
@@ -5405,7 +5479,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         <p>${h(initialError || "正在讀取沙盒資料…")}</p>
         ${initialError ? '<button type="button" data-retry>重新讀取</button>' : ""}</div>`;
     } else if (page === "ledger") {
-      window.ScreenLedger.render(snapshot.records, ref, view, snapshot.asOf.date, desk);
+      window.ScreenLedger.render(snapshot.records, ref, view, snapshot.activityDate, desk);
     } else {
       window.ScreenReconcile.render(snapshot.records, ref);
     }
@@ -5426,7 +5500,15 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       const result = await window.SandboxData.read(source, controller.signal);
       if (active !== controller) return;
       const needNotes = snapshot?.workspace !== result.workspace;
+      result.activityDate = result.asOf.date;
+      if (source.type === "shared" && result.mode === "sandbox") {
+        // The read-only demo can be replayed days later. Its charts follow the last recorded activity.
+        const days = result.records.flatMap(record => record.events.map(event => event.date));
+        result.activityDate = days.filter(day => day <= result.asOf.date).sort().at(-1) || result.asOf.date;
+      }
       snapshot = result;
+      const shared = source.type === "shared" && result.mode === "sandbox";
+      window.ScreenPeople.useWorkspace(shared ? "shared-demo" : source.type + ":" + result.workspace, result.records);
       if (needNotes) readNotes();
       else updateTasks();
       const rows = list();

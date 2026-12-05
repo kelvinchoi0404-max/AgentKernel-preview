@@ -4722,5 +4722,211 @@ window.StudioRevisions = [
       "wide": "clips/desk-cards-wide.mp4",
       "classic": "clips/desk-cards-classic.mp4"
     }
+  },
+  {
+    "id": "casebook-tour",
+    "title": "案例、交易對手與資金流水",
+    "date": "2026-12-05T22:56:29+08:00",
+    "notes": [
+      "新增十二筆匯款，保留原有六筆。業務編號、交易對手、金額和操作時間可沿同一筆指令核對。",
+      "十八個案例首次開啟各有一張示意人像，總覽、帳簿、覆核與待辦沿用同一張。兩側以同一份十八筆資料選取 ZM-295K，比較人像和交易對手欄位。"
+    ],
+    "archive": "archive/casebook-tour.html",
+    "shots": {
+      "wide": "shots/casebook-tour-wide.png",
+      "classic": "shots/casebook-tour-classic.png"
+    },
+    "marks": {
+      "wide": {
+        "before": [
+          {
+            "cx": 172,
+            "cy": 439,
+            "rx": 171,
+            "ry": 112
+          },
+          {
+            "cx": 779,
+            "cy": 366,
+            "rx": 19,
+            "ry": 19
+          },
+          {
+            "cx": 1055,
+            "cy": 366,
+            "rx": 19,
+            "ry": 19
+          },
+          {
+            "cx": 363,
+            "cy": 644,
+            "rx": 21,
+            "ry": 20
+          },
+          {
+            "cx": 363,
+            "cy": 685,
+            "rx": 21,
+            "ry": 20
+          },
+          {
+            "cx": 363,
+            "cy": 726,
+            "rx": 21,
+            "ry": 20
+          },
+          {
+            "cx": 1132,
+            "cy": 670,
+            "rx": 44,
+            "ry": 17
+          }
+        ],
+        "after": [
+          {
+            "cx": 172,
+            "cy": 439,
+            "rx": 171,
+            "ry": 112
+          },
+          {
+            "cx": 779,
+            "cy": 366,
+            "rx": 19,
+            "ry": 19
+          },
+          {
+            "cx": 1055,
+            "cy": 366,
+            "rx": 19,
+            "ry": 19
+          },
+          {
+            "cx": 363,
+            "cy": 644,
+            "rx": 21,
+            "ry": 20
+          },
+          {
+            "cx": 363,
+            "cy": 685,
+            "rx": 21,
+            "ry": 20
+          },
+          {
+            "cx": 363,
+            "cy": 726,
+            "rx": 21,
+            "ry": 20
+          },
+          {
+            "cx": 1132,
+            "cy": 670,
+            "rx": 44,
+            "ry": 17
+          }
+        ]
+      },
+      "classic": {
+        "before": [
+          {
+            "cx": 114,
+            "cy": 357,
+            "rx": 114,
+            "ry": 76
+          },
+          {
+            "cx": 495,
+            "cy": 312,
+            "rx": 17,
+            "ry": 17
+          },
+          {
+            "cx": 674,
+            "cy": 312,
+            "rx": 17,
+            "ry": 17
+          },
+          {
+            "cx": 250,
+            "cy": 550,
+            "rx": 18,
+            "ry": 18
+          },
+          {
+            "cx": 250,
+            "cy": 585,
+            "rx": 18,
+            "ry": 18
+          },
+          {
+            "cx": 250,
+            "cy": 620,
+            "rx": 18,
+            "ry": 18
+          },
+          {
+            "cx": 737,
+            "cy": 571,
+            "rx": 38,
+            "ry": 15
+          }
+        ],
+        "after": [
+          {
+            "cx": 114,
+            "cy": 357,
+            "rx": 114,
+            "ry": 76
+          },
+          {
+            "cx": 495,
+            "cy": 312,
+            "rx": 17,
+            "ry": 17
+          },
+          {
+            "cx": 674,
+            "cy": 312,
+            "rx": 17,
+            "ry": 17
+          },
+          {
+            "cx": 250,
+            "cy": 550,
+            "rx": 18,
+            "ry": 18
+          },
+          {
+            "cx": 250,
+            "cy": 585,
+            "rx": 18,
+            "ry": 18
+          },
+          {
+            "cx": 250,
+            "cy": 620,
+            "rx": 18,
+            "ry": 18
+          },
+          {
+            "cx": 737,
+            "cy": 571,
+            "rx": 38,
+            "ry": 15
+          }
+        ]
+      }
+    },
+    "comparisonShots": {
+      "wide": {
+        "before": "cases/casebook-tour-before-wide.png",
+        "after": "cases/casebook-tour-after-wide.png"
+      },
+      "classic": {
+        "before": "cases/casebook-tour-before-classic.png",
+        "after": "cases/casebook-tour-after-classic.png"
+      }
+    }
   }
 ];
