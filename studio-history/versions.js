@@ -2831,5 +2831,210 @@ window.StudioRevisions = [
         ]
       }
     }
+  },
+  {
+    "id": "ledger-balances",
+    "title": "授權餘額與執行分錄",
+    "date": "2026-12-05T21:56:25+08:00",
+    "notes": [
+      "從 WMC-006 選取 WMC-004 時，授權金額及三處餘額各自過渡到新值。兩側同在切換後 96 毫秒截圖，右圖的中間讀數會繼續收束。",
+      "執行紀錄分別更新扣款與入帳金額。交易號、憑據號和日期可立即核對，偏好減少動態效果時直接顯示最終金額。"
+    ],
+    "archive": "archive/ledger-balances.html",
+    "shots": {
+      "wide": "shots/ledger-balances-wide.png",
+      "classic": "shots/ledger-balances-classic.png"
+    },
+    "comparisonShots": {
+      "wide": {
+        "before": "cases/ledger-balances-before-wide.png",
+        "after": "cases/ledger-balances-after-wide.png"
+      },
+      "classic": {
+        "before": "cases/ledger-balances-before-classic.png",
+        "after": "cases/ledger-balances-after-classic.png"
+      }
+    },
+    "marks": {
+      "wide": {
+        "before": [
+          {
+            "cx": 550,
+            "cy": 484,
+            "rx": 43,
+            "ry": 16
+          },
+          {
+            "cx": 552,
+            "cy": 678,
+            "rx": 45,
+            "ry": 19
+          },
+          {
+            "cx": 897,
+            "cy": 678,
+            "rx": 44,
+            "ry": 19
+          },
+          {
+            "cx": 1211,
+            "cy": 678,
+            "rx": 14,
+            "ry": 19
+          }
+        ],
+        "after": [
+          {
+            "cx": 550,
+            "cy": 484,
+            "rx": 43,
+            "ry": 16
+          },
+          {
+            "cx": 552,
+            "cy": 678,
+            "rx": 45,
+            "ry": 19
+          },
+          {
+            "cx": 897,
+            "cy": 678,
+            "rx": 45,
+            "ry": 19
+          },
+          {
+            "cx": 1242,
+            "cy": 678,
+            "rx": 45,
+            "ry": 19
+          }
+        ]
+      },
+      "classic": {
+        "before": [
+          {
+            "cx": 359,
+            "cy": 413,
+            "rx": 37,
+            "ry": 14
+          },
+          {
+            "cx": 361,
+            "cy": 579,
+            "rx": 39,
+            "ry": 17
+          },
+          {
+            "cx": 585,
+            "cy": 579,
+            "rx": 39,
+            "ry": 17
+          },
+          {
+            "cx": 783,
+            "cy": 579,
+            "rx": 13,
+            "ry": 17
+          }
+        ],
+        "after": [
+          {
+            "cx": 359,
+            "cy": 413,
+            "rx": 37,
+            "ry": 14
+          },
+          {
+            "cx": 361,
+            "cy": 579,
+            "rx": 39,
+            "ry": 17
+          },
+          {
+            "cx": 585,
+            "cy": 579,
+            "rx": 39,
+            "ry": 17
+          },
+          {
+            "cx": 810,
+            "cy": 579,
+            "rx": 39,
+            "ry": 17
+          }
+        ]
+      }
+    },
+    "example": {
+      "title": "執行紀錄 · 扣款與入帳",
+      "alt": "從 WMC-006 切換至 WMC-002 後 96 毫秒，兩側顯示同一筆的香港扣款和深圳入帳。兩項最終均為人民幣 18,500 元。",
+      "wide": {
+        "image": "examples/ledger-balances-wide.png",
+        "width": 2104,
+        "height": 174,
+        "marks": [
+          {
+            "cx": 1011,
+            "cy": 103,
+            "rx": 31,
+            "ry": 14
+          },
+          {
+            "cx": 1011,
+            "cy": 136,
+            "rx": 31,
+            "ry": 14
+          },
+          {
+            "cx": 2057,
+            "cy": 103,
+            "rx": 31,
+            "ry": 14
+          },
+          {
+            "cx": 2057,
+            "cy": 136,
+            "rx": 31,
+            "ry": 14
+          }
+        ]
+      },
+      "classic": {
+        "image": "examples/ledger-balances-classic.png",
+        "width": 1386,
+        "height": 160,
+        "marks": [
+          {
+            "cx": 656,
+            "cy": 96,
+            "rx": 27,
+            "ry": 13
+          },
+          {
+            "cx": 656,
+            "cy": 125,
+            "rx": 27,
+            "ry": 13
+          },
+          {
+            "cx": 1343,
+            "cy": 96,
+            "rx": 27,
+            "ry": 13
+          },
+          {
+            "cx": 1343,
+            "cy": 125,
+            "rx": 27,
+            "ry": 13
+          }
+        ]
+      }
+    },
+    "demo": {
+      "caption": "切換授權金額與三處餘額，查看有兩筆及尚無分錄的執行紀錄。",
+      "wide": "clips/ledger-balances-wide.mp4",
+      "classic": "clips/ledger-balances-classic.mp4"
+    }
   }
 ];

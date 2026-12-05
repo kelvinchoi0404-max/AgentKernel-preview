@@ -3594,6 +3594,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   let photos = new Map();
   let selected = new Map();
   let taskLayout = null;
+  let ledgerDocument = null;
   const emptyTask = Symbol("empty task list");
   let pageId = "";
   const enabled = () => !reduced.matches && !document.hidden;
@@ -3681,7 +3682,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   const numbers = [
     "#headline-counts dd", ".channel-metric b", "#task-count", ".sca-copy strong",
     ".sca-copy > small", ".ev-balance b", ".ev-foot-amount", ".sl-brief-amount strong",
-    ".rc-count", ".rc-amount", ".pt-filters button span"
+    ".rc-count", ".rc-amount", ".pt-filters button span", "[data-ledger-amount]"
   ];
 
   function updateValues(page) {
@@ -3691,7 +3692,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         const text = [...element.childNodes].find(n => n.nodeType === Node.TEXT_NODE && /\d/.test(n.data));
         if (!text) return;
         const group = element.closest(".rc-group")?.getAttribute("aria-labelledby");
-        const key = page.id + selector + (group || index);
+        const key = page.id + selector + (element.dataset.ledgerAmount || group || index);
         const raw = text.data;
         bind(next, key, text, raw, numberFormat(raw), value => { text.data = value; }, false);
       });
@@ -3878,6 +3879,13 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       if (navigated) accent(page, {opacity:[.86,1], y:[5,0]}, 185);
     }
     updateTaskLayout(page);
+    const sheet = page.querySelector(".sl-sheet[data-selection]");
+    const record = sheet?.dataset.selection;
+    const view = sheet?.dataset.view;
+    if (record && record === ledgerDocument?.record && view !== ledgerDocument.view) {
+      accent(sheet.querySelector(".sl-sheet-body"), {opacity:[.84,1]}, 180);
+    }
+    ledgerDocument = record ? {record,view} : null;
     updateValues(page);
     updateSelection(page);
     updatePhotos(page);
@@ -4528,8 +4536,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   let records = [], ref = null, view = "trace", query = "";
 
   function fields(items, className = "") {
-    return `<dl class="sl-fields ${className}">${items.map(([name,value]) =>
-      `<div><dt>${name}</dt><dd>${h(value)}</dd></div>`
+    return `<dl class="sl-fields ${className}">${items.map(([name,value,amountKey]) =>
+      `<div><dt>${name}</dt><dd${amountKey ? ` data-ledger-amount="${h(amountKey)}"` : ""}>${h(value)}</dd></div>`
     ).join("")}</dl>`;
   }
 
@@ -4550,8 +4558,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   function trace(record) {
     const events = record.events.map(entry => `<li><time>${h(dateTime(entry))}</time>
       <div><strong>${h(entry.title)}</strong><span>${h(entry.note)}</span></div></li>`).join("");
-    const legs = record.legs.map(entry => `<tr><th scope="row">${entry.kind === "debit" ? "香港扣款" : "深圳入帳"}</th>
-      <td>${h(dateTime(entry))}</td><td>${money(entry.minor / 100)}</td></tr>`).join("");
+    const occurrences = new Map();
+    const legs = record.legs.map(entry => {
+      const group = `leg-${entry.kind}-${entry.date}`;
+      const index = occurrences.get(group) || 0;
+      occurrences.set(group, index + 1);
+      return `<tr><th scope="row">${entry.kind === "debit" ? "香港扣款" : "深圳入帳"}</th>
+        <td>${h(dateTime(entry))}</td><td data-ledger-amount="${h(group)}-${index}">${money(entry.minor / 100)}</td></tr>`;
+    }).join("");
     return `${fields([["原交易號",record.tx || "尚未建立"],["收據編號",record.receipt || "尚未產生"]], "sl-ids")}
       <section class="sl-section"><div class="sl-section-head"><h3>資金分錄</h3><span>扣款 ${record.debits} 次　入帳 ${record.credits} 次</span></div>
         ${legs ? `<table class="sl-legs"><thead><tr><th>分錄</th><th>香港時間</th><th>金額 · 人民幣</th></tr></thead><tbody>${legs}</tbody></table>` : '<p>尚未寫入資金分錄。</p>'}
@@ -4565,10 +4579,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const auth = record.authorization;
     return `<div class="sl-mandate-summary"><h3>原指令授權</h3><span>版本 ${h(auth.version)} · ${auth.active ? "有效" : "已撤銷"}</span></div>
       ${fields([["付款帳戶",auth.payer_ref],["配對收款帳戶",auth.recipient_ref],
-        ["授權金額",`¥ ${money(auth.amount_minor / 100)}`],["幣種",auth.currency],
+        ["授權金額",`¥ ${money(auth.amount_minor / 100)}`,"authorization"],["幣種",auth.currency],
         ["客戶編號",auth.customer_ref],["跟進角色",record.owner]])}
       <section class="sl-section"><h3>帳戶資金</h3>
-        ${fields([["香港餘額",money(record.balances[0])],["在途資金",money(record.balances[1])],["深圳餘額",money(record.balances[2])]], "sl-balances")}
+        ${fields([["香港餘額",money(record.balances[0]),"balance-hk"],["在途資金",money(record.balances[1]),"balance-transit"],
+          ["深圳餘額",money(record.balances[2]),"balance-sz"]], "sl-balances")}
       </section>`;
   }
 
