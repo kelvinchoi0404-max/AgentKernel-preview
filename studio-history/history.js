@@ -109,7 +109,7 @@
     const [width,height] = dimensions[ratio];
     const heading = side.label + " · " + title(side.entry);
     const source = {
-      path:localPath(side.entry.shots?.[ratio],"shots",".png"), width,height,marks:side.marks,
+      path:side.path, width,height,marks:side.marks,
       alt:`${heading}，${width} × ${height}`
     };
     panel.append(caption,shotButton(source,heading,`放大${side.label}截圖，${title(side.entry)}`));
@@ -119,9 +119,12 @@
   function fillScreens(part) {
     const {entry,previous,comparison,download} = part;
     const marks = entry.marks?.[ratio];
+    const shotPath = (revision, side) => entry.comparisonShots === undefined
+      ? localPath(revision.shots?.[ratio],"shots",".png")
+      : localPath(entry.comparisonShots?.[ratio]?.[side],"cases",".png");
     const panels = [];
-    if (previous) panels.push(figure({entry:previous,label:"修改前",marks:marks?.before}));
-    panels.push(figure({entry,label:previous ? "修改後" : "基準截圖",marks:previous ? marks?.after : []}));
+    if (previous) panels.push(figure({entry:previous,label:"修改前",marks:marks?.before,path:shotPath(previous,"before")}));
+    panels.push(figure({entry,label:previous ? "修改後" : "基準截圖",marks:previous ? marks?.after : [],path:shotPath(entry,"after")}));
     comparison.replaceChildren(...panels);
     if (part.example) {
       const detail = entry.example[ratio];

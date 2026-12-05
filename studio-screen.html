@@ -573,6 +573,14 @@ h1:focus-visible { outline: none; }
 }
 .pt-register a:hover { text-decoration-color: currentColor; }
 .pt-register td.pt-empty { padding: 34px 14px; color: var(--muted); font-size: 16px; }
+.pt-empty [data-retry] {
+  min-height: 36px;
+  margin-inline-start: 12px;
+  padding: 4px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  color: var(--ink);
+}
 @media (max-width: 760px) {
   #pt-create:not([hidden]) { grid-template-columns: max-content minmax(0, 1fr); }
   .pt-form-actions { grid-column: 2; }
@@ -3087,6 +3095,15 @@ html, body {
   overflow: hidden;
 }
 .sandbox-empty { align-self: center; color: #646a60; }
+#screen-stage .ledger-panel .ev-blank [data-retry] {
+  min-height: 32px;
+  margin-inline-start: 10px;
+  padding: 4px 12px;
+  border: 1px solid currentColor;
+  border-radius: 16px;
+  color: inherit;
+  font: 550 14px/1.4 var(--text);
+}
 .ev-document dd { overflow-wrap: anywhere; }
 
 #screen-stage .sca-count {
@@ -3946,7 +3963,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "帳務覆核": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAXCAIAAACAiijJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAATQSURBVDhPbZTtTxRXFMbnS/+BNk0/NGnSpI1tGk1sLGkak6qAVlrR1qqt1WhBQAQVEV9QRLqIbEmrFUGKum7BKAXapaSaAor1FUXEoFKKsC9z77ztsjs7LMuws/NyTzOzazWtk/NlPpzffZ5znnspzHA8z7Msi5EvFAwQQwMwAIAQYhDQDVAJ6PC04vGYpiqaqqjxWDymqKpKcbwfswymkV/gZuSo1W/ouk4AyJM2AqBqRnR6RhRFgaEDPJoQsMDQPPL6WWQiEIMxjSYlEYgGRLOEgCnhST8ATAQEjHx+jpbDPOd+RP89NBXAUwLDe0YplhMQg3mWm45GnkWomqGD6UJR4xyiQwIj8b4pv7e/t6Moe+W6Tz48UJiFhu7oIk8xLI8YPOEPqPHY/1UocU3gWT8an/AMBx7fu3+pbeXCd9Ysml24KnXB26/mfZp250IrhRkOMTgcEg1dNRFgJAcJEFPUcDiMfWNKkHHfvXy309FUXXQwJ6OxImvbivcXz3pp0ZsvF65IS6qQxDAQ3Zwl0f9FyDMKor0iT8vc6M32hnNVhWf2rz9WtKzlcHbZmg/OlG5w7s/Z9+VHJoLGaDIsJXZhGEZiERpAMBT2ed1BPC65B5sqC+q2Zjbv+bytcm2HfcO1Ezsn/nSOtB07UbTeHKcP0f9BaACKBjRizM09HmLu9VTnZNTnL3ZuX+IsWdpzdFPwSgO+UNtpy/1uQ0YSEZ4UEwhCSAIRkRWM2RCLRPfDgY5G21fzTxWktu3JuHE868jGOV32tYONO2pWz7WtfI9CHOtlcTAiaqDpYGhgIghANDIdxJxEezy3up0HNtXmpZ0tSv11X/rg6a87K9IHGnP763OcefM6ypabCB+DQxFRTyLMXAJAJDTp99EKj8VHfY79G2tzF54rTm/dvXD8l5LR9hL5Vv1Aw+aubz7ur8+lWJZlEDajmTSiWwSQozM8TUusd+x215nynJPFmWeL0ksXv+LuPNzn3DvYbLt6dPv5bUtvfF9ACQzLIRwVJTAMqxIiQNMJg2l2fLj/j9aWb3c4ij9zbF6QNfsFV2W2t9t5fMvq3UvnOfOXtZWspQTMJxGJK2EhCEDcIDzPorGHY3d6Lp+ubtySWfdFSkXqGyVpc8Y7m9Al1+VaW+fB3K0pr1MsyzOInQpLlo8kwoymYUTlKeQZjvgejP7e5Nq36Ydl79oXvLUrZVZ35Z5A728Pztc3bV21/EWKQhzvY9jwpGQeTax8PomWTrSw4IuhEfHGxT57aeu6jB8XzT21ZP7V3fm4pWGo8VBz1pLylNcor8C7OTY0KSUMEGIiNKvimqLLkuwdifT19pbv6i/ddq84f/p4zVjFLk9d1V/HyoYOFXZlZ1JegXVz+LkIFTTQFT3AuC+6rlSVD1VV6Gcd4Djp3bszVFcjN9cJR8ru78hK5kKSnmfEnI0KSlQdHw10X/S3/xx3tYOrg7fbPfYq9dxPbI3tVkE2xbGYQ7S1VGucVizMxwaIqYKoYCgQi0KA0x49mL5+TenpxY7m27bqqTaX92jt9b2llB9jv4+WQ+KzCMsLIea/ZchQQFNgOgI8B+O+mYHhkZYO+Xq/3H0teuUmNYFpP+19ijBf72c/wxJivUZEMy+AxQRZg5gBsgEz2j9LftA65sp2YwAAAABJRU5ErkJggg=="
   };
 
-  function channel([key, name, code, icon], records, owner, loaded) {
+  function channel([key, name, code, icon], records, owner, loaded, initialError) {
     const rows = records.filter(record => key === "all" || record.owner === key);
     const counts = [
       ["處理中", rows.filter(record => record.state === "authorized" || record.state === "pending").length],
@@ -3956,7 +3973,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const descriptions = [];
     const metrics = counts.map(([label, value]) => {
       const share = rows.length ? 100 * value / rows.length : 0;
-      const description = loaded ? `${label} ${value} 筆${rows.length ? `，佔本隊列 ${Math.round(share)}%` : ""}` : `${label}，等候沙盒資料`;
+      const description = loaded ? `${label} ${value} 筆${rows.length ? `，佔本隊列 ${Math.round(share)}%` : ""}` :
+        `${label}，${initialError ? "資料暫不可用" : "等候沙盒資料"}`;
       descriptions.push(description);
       return `<span class="channel-metric" title="${description}"><i aria-hidden="true" style="--w:${share}%"></i><small>${label}</small><b>${loaded ? value : "—"}</b></span>`;
     }).join("");
@@ -3980,7 +3998,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
 
   function render({records, scope = [], rows = [], selected, owner = "all", ledgerFilter = "all",
-    tasks = [], taskFilter = "all", taskId = null, date}) {
+    tasks = [], taskFilter = "all", taskId = null, date, initialError = ""}) {
     const loaded = Array.isArray(records);
     const all = records || [];
     const closed = all.filter(record => record.state === "settled").length;
@@ -3989,7 +4007,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ["工作指令", all.length], ["待處理", all.length - closed], ["已結案", closed]
     ].map(([name, count]) => `<div><dt>${name}</dt><dd>${loaded ? count : "—"}</dd></div>`).join("");
     $("channel-position").textContent = `${String(desks.findIndex(d => d[0] === owner) + 1).padStart(2, "0")} / 05`;
-    $("channels").innerHTML = desks.map(desk => channel(desk, all, owner, loaded)).join("");
+    $("channels").innerHTML = desks.map(desk => channel(desk, all, owner, loaded, initialError)).join("");
 
     for (const button of document.querySelectorAll("[data-task-filter]")) {
       button.setAttribute("aria-pressed", String(button.dataset.taskFilter === taskFilter));
@@ -4003,16 +4021,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const chosenId = taskId || matching.find(task => task.record === selected?.id)?.id;
     const chosenIndex = matching.findIndex(task => task.id === chosenId);
     if (chosenIndex >= visible.length) visible[visible.length - 1] = matching[chosenIndex];
+    if (!loaded) {
+      const placeholder = initialError ? "資料暫不可用" : "等候沙盒資料";
+      $("task-cards").innerHTML = `<p class="task-empty">${placeholder}</p>`;
+      $("analytics").innerHTML = `<header class="sca-header"><h2>匯款分析</h2></header><p class="sandbox-empty">${placeholder}</p>`;
+      $("summary").innerHTML = `<div class="ev-aside-body"><h2>交接摘要</h2><p class="ev-aside-empty">${placeholder}</p></div>`;
+      $("ledger").innerHTML = `<header class="ev-ledger-head"><h2>指令帳簿</h2></header>
+        <p class="ev-blank">${window.SandboxData.escape(initialError || "正在讀取匯款資料…")}
+        ${initialError ? '<button type="button" data-retry>重新讀取</button>' : ""}</p>`;
+      return;
+    }
     $("task-cards").innerHTML = visible.map(task =>
       taskCard(task, byId.get(task.record), task.id === chosenId)
     ).join("") || '<p class="task-empty">目前沒有可顯示的待辦。</p>';
-
-    if (!loaded) {
-      $("analytics").innerHTML = '<header class="sca-header"><h2>匯款分析</h2></header><p class="sandbox-empty">等候沙盒資料</p>';
-      $("summary").innerHTML = '<div class="ev-aside-body"><h2>交接摘要</h2><p class="ev-aside-empty">等候沙盒資料</p></div>';
-      $("ledger").innerHTML = '<header class="ev-ledger-head"><h2>指令帳簿</h2></header><p class="ev-blank">尚未取得匯款資料。</p>';
-      return;
-    }
     $("analytics").innerHTML = window.SandboxChart.draw(scope, date, owner);
     $("summary").innerHTML = window.StudioEvidence.summary(selected);
     $("ledger").innerHTML = window.StudioEvidence.ledger(scope, selected, ledgerFilter);
@@ -4305,6 +4326,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   let tasks = [];
   let records = new Map();
   let ready = false;
+  let initialError = "";
 
   function text(tag, value) {
     const node = document.createElement(tag);
@@ -4356,14 +4378,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     for (const button of filterBar.children) {
       const filter = button.dataset.ptFilter;
       button.setAttribute("aria-pressed", String(filter === activeFilter));
-      button.lastElementChild.textContent = matching.filter(task => matches(task, filter)).length;
+      button.lastElementChild.textContent = ready ? matching.filter(task => matches(task, filter)).length : "—";
     }
     list.replaceChildren(...visible.map(row));
     if (!visible.length) {
       const empty = list.insertRow().insertCell();
       empty.colSpan = 3;
       empty.className = "pt-empty";
-      if (!ready) empty.textContent = "匯款資料尚未載入。";
+      if (initialError) {
+        const retry = text("button", "重新讀取");
+        retry.type = "button";
+        retry.dataset.retry = "";
+        empty.append(initialError, retry);
+      } else if (!ready) empty.textContent = "正在讀取匯款資料…";
       else if (terms.length) empty.textContent = "沒有符合搜尋條件的待辦。";
       else {
         const message = { all: "目前沒有個人待辦。", open: "沒有待跟進的項目。", done: "沒有已完成的項目。" };
@@ -4416,7 +4443,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const button = text("button", name + " ");
       button.type = "button";
       button.dataset.ptFilter = key;
-      button.append(text("span", 0));
+      button.append(text("span", "—"));
       filterBar.append(button);
     }
 
@@ -4481,6 +4508,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     tasks = data.tasks || [];
     records = new Map((data.records || []).map(record => [record.id, record]));
     ready = Boolean(data.ready);
+    initialError = data.initialError || "";
     createButton.disabled = !ready || !data.canCreate;
     const select = form.elements.record;
     const selected = select.value;
@@ -4689,22 +4717,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     $("source-status").title = label;
   }
 
-  function renderOverview() {
+  function renderOverview(initialError = "") {
     window.ScreenOriginal.render({records: snapshot?.records, scope: scope(), rows: list(), selected: current(),
-      owner, ledgerFilter, tasks, taskFilter, taskId, date: snapshot?.asOf.date});
-  }
-
-  function pendingState(page) {
-    const failed = $("source-bar").dataset.state === "error";
-    const message = failed ? $("source-status").title : "正在讀取沙盒資料…";
-    const state = `<div class="screen-state"><h2>${page === "overview" ? "匯款帳簿" : pageNames[page]}</h2><p>${h(message)}</p>
-      ${failed ? '<button type="button" data-retry>重新讀取</button>' : ""}</div>`;
-    if (page === "overview") {
-      renderOverview();
-      if (failed) $("ledger").innerHTML = state;
-    } else {
-      $(page + "-page").innerHTML = state;
-    }
+      owner, ledgerFilter, tasks, taskFilter, taskId, date: snapshot?.asOf.date, initialError});
   }
 
   function render() {
@@ -4718,12 +4733,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     document.title = [ref, pageNames[page], "AgentKernel Studio"].filter(Boolean).join(" · ");
     if (page === "unknown") return;
+    const initialError = !snapshot && $("source-bar").dataset.state === "error" ? $("source-status").title : "";
     if (page === "tasks") {
-      window.ScreenTasks.update({tasks, records: snapshot?.records || [], ready: Boolean(snapshot), canCreate: Boolean(snapshot?.records.length)});
-    } else if (!snapshot) {
-      pendingState(page);
+      window.ScreenTasks.update({tasks, records: snapshot?.records || [], ready: Boolean(snapshot),
+        canCreate: Boolean(snapshot?.records.length), initialError});
     } else if (page === "overview") {
-      renderOverview();
+      renderOverview(initialError);
+    } else if (!snapshot) {
+      $(page + "-page").innerHTML = `<div class="screen-state"><h2>${pageNames[page]}</h2>
+        <p>${h(initialError || "正在讀取沙盒資料…")}</p>
+        ${initialError ? '<button type="button" data-retry>重新讀取</button>' : ""}</div>`;
     } else if (page === "ledger") {
       window.ScreenLedger.render(snapshot.records, ref, view, snapshot.asOf.date, desk);
     } else {
@@ -4768,7 +4787,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     } catch (error) {
       if (active !== controller) return;
       const text = controller.signal.aborted ? "沙盒連線逾時。" : error instanceof TypeError ? "未能連線至沙盒。" : error.message;
-      status("error", snapshot ? `更新失敗 · 上次 ${snapshot.asOf.time}` : text);
+      status("error", snapshot ? `更新失敗 · 上次 ${snapshot.asOf.time}` : "讀取失敗");
       $("source-status").title = text;
       if (!snapshot) render();
     } finally {
@@ -4836,7 +4855,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   document.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
-    if (button.hasAttribute("data-retry")) { refresh(); return; }
+    if (button.hasAttribute("data-retry")) {
+      $("refresh-data").focus({preventScroll: true});
+      refresh();
+      return;
+    }
     if (!snapshot || locationPage().page !== "overview") return;
     const d = button.dataset;
     if (d.document && selected) {
