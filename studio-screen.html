@@ -3965,8 +3965,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return `<article class="task-card${chosen ? " chosen" : ""}">
       <button type="button" class="task-pick" data-task="${h(task.id)}" aria-pressed="${chosen}">
         <span class="task-person"><img src="${face}" alt=""><span><b>${h(record.owner)}</b><small>${h(record.id)}</small></span></span>
-        <span class="task-subject">${icons[icon]}<span>${h(task.title)}<small class="task-reference">¥ ${money(record.amount)} · ${h(record.title)}</small></span></span>
-      </button><div class="task-meta"><small class="task-status">${task.done ? "已完成" : "待跟進"}</small><time>${h(record.time)}</time>
+        <span class="task-subject">${icons[icon]}<span>${h(task.title)}<small class="task-reference">¥ ${money(record.amount)}</small></span></span>
+      </button><div class="task-meta"><small class="task-status">${task.done ? "已完成" : "待跟進"}</small>
         <button type="button" aria-label="${action}本機待辦，${h(task.title)}" data-toggle="${h(task.id)}">${action}</button></div></article>`;
   }
 

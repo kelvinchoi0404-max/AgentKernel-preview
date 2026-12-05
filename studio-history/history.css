@@ -79,6 +79,7 @@ figcaption strong { color: var(--ink); font-size: clamp(16px,1.2vw,20px); font-w
 .share span { font-size: 14px; color: var(--muted); }
 .share input { max-width: 100%; border: 1px solid var(--line); background: white; font-size: 14px; }
 .empty { padding: 24px 0; border-top: 1px solid var(--line); }
+.missing { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
 dialog { color: var(--ink); background: var(--paper); border: 1px solid #a8ae9d; border-radius: 12px; padding: 0; margin: auto; width: min(98vw,1940px); max-width: none; height: min(95dvh,1300px); max-height: none; }
 dialog::backdrop { background: rgb(21 25 19 / .77); }
 dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr); }

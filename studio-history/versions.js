@@ -325,5 +325,81 @@ window.StudioRevisions = [
         ]
       }
     }
+  },
+  {
+    "id": "task-copy",
+    "title": "當日待辦減字",
+    "date": "2026-12-05T20:27:32+08:00",
+    "notes": [
+      "待辦卡保留事項、匯款編號與金額；選中卡片後，可在同屏帳簿核對完整收付款帳戶。",
+      "移除卡上重複的分錄時分，帳簿保留最後更新時間。"
+    ],
+    "archive": "archive/task-copy.html",
+    "shots": {
+      "wide": "shots/task-copy-wide.png",
+      "classic": "shots/task-copy-classic.png"
+    },
+    "marks": {
+      "wide": {
+        "before": [
+          {
+            "cx": 1146,
+            "cy": 413,
+            "rx": 98,
+            "ry": 13
+          },
+          {
+            "cx": 1441,
+            "cy": 436,
+            "rx": 143,
+            "ry": 17
+          }
+        ],
+        "after": [
+          {
+            "cx": 1088,
+            "cy": 413,
+            "rx": 33,
+            "ry": 13
+          },
+          {
+            "cx": 1441,
+            "cy": 436,
+            "rx": 143,
+            "ry": 17
+          }
+        ]
+      },
+      "classic": {
+        "before": [
+          {
+            "cx": 750,
+            "cy": 352,
+            "rx": 84,
+            "ry": 12
+          },
+          {
+            "cx": 922,
+            "cy": 372,
+            "rx": 94,
+            "ry": 15
+          }
+        ],
+        "after": [
+          {
+            "cx": 700,
+            "cy": 352,
+            "rx": 29,
+            "ry": 12
+          },
+          {
+            "cx": 922,
+            "cy": 372,
+            "rx": 94,
+            "ry": 15
+          }
+        ]
+      }
+    }
   }
 ];
