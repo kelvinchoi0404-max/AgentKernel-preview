@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f3ec">
+  <title>版本對照 · AgentKernel Studio</title>
+  <link rel="stylesheet" href="history.css">
+  <script defer src="versions.js"></script>
+  <script defer src="history.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="mast-inner">
+      <a class="brand" href="../studio-screen.html#/overview"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentKernel</a>
+      <span class="edition">Studio</span>
+      <a class="back" href="../studio-screen.html#/overview">返回工作台 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main>
+    <div class="intro"><h1>版本對照</h1><a id="archive" class="archive-link" hidden>開啟此版工作台 <span aria-hidden="true">↗</span></a></div>
+    <p id="empty" class="empty" hidden>目前沒有可供對照的版本。</p>
+    <section id="gallery" aria-label="工作台版本" hidden>
+      <div class="toolbar">
+        <div class="version-controls">
+          <button type="button" id="prev" class="arrow" title="上一版" aria-label="上一版">‹</button>
+          <label class="picker"><span class="visually-hidden">選擇版本</span><select id="version"></select></label>
+          <button type="button" id="next" class="arrow" title="下一版" aria-label="下一版">›</button>
+        </div>
+        <div class="view-controls">
+          <div class="segmented" role="group" aria-label="截圖比例">
+            <button type="button" data-ratio="wide" aria-pressed="true">16:9</button>
+            <button type="button" data-ratio="classic" aria-pressed="false">4:3</button>
+          </div>
+          <button type="button" class="ring-toggle" data-rings aria-pressed="true"><i aria-hidden="true"></i>變更紅圈</button>
+        </div>
+      </div>
+      <div id="comparison" class="comparison"></div>
+      <section class="notes" aria-labelledby="notes-title">
+        <div><h2 id="notes-title">本版修改</h2><time id="date"></time></div>
+        <ul id="notes-list"></ul>
+        <div class="share"><a id="download" download hidden>下載紅圈對照圖</a><button type="button" id="copy-link">複製版本連結</button><span id="share-status" role="status"></span><input id="link-fallback" aria-label="版本連結" readonly hidden></div>
+      </section>
+      <p class="visually-hidden" id="announce" role="status"></p>
+    </section>
+  </main>
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-bar">
+      <h2 id="viewer-title"></h2>
+      <div class="viewer-tools">
+        <div class="segmented" role="group" aria-label="圖片尺寸">
+          <button type="button" data-size="fit" aria-pressed="true">適合視窗</button>
+          <button type="button" data-size="native" aria-pressed="false">原尺寸</button>
+        </div>
+        <button type="button" class="ring-toggle" data-rings aria-pressed="true"><i aria-hidden="true"></i>變更紅圈</button>
+        <button type="button" id="close" class="close" aria-label="關閉大圖">×</button>
+      </div>
+    </div>
+    <div id="viewer-canvas" class="viewer-canvas" tabindex="0" aria-label="截圖影像"></div>
+  </dialog>
+</body>
+</html>

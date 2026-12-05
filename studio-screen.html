@@ -85,6 +85,7 @@ h1:focus-visible { outline: none; }
 #refresh-data { gap: 5px; }
 #refresh-data svg { width: 15px; height: 15px; }
 #screen-controls { position: relative; gap: 3px; padding-left: 14px; border-left: 1px solid var(--rule); }
+.appbar .revision-link { color: inherit; font-size: 14px; text-underline-offset: 3px; white-space: nowrap; }
 #screen-ratio { border: 0; background: transparent; padding-inline: 4px; }
 #screen-controls button svg { width: 18px; }
 #screen-feedback:not(:empty) { position: absolute; z-index: 2; top: 100%; right: 0; width: max-content; max-width: 290px; background: var(--ink); color: var(--surface); border-radius: 6px; padding: 8px 12px; }
@@ -3104,6 +3105,19 @@ html, body {
   color: var(--heading-light);
 }
 
+/* Ink on the blue statement uses the same hierarchy as the light panels. */
+#screen-stage .ledger-panel .ev-row[aria-pressed="true"],
+#screen-stage .ledger-panel .ev-sheet,
+#screen-stage .ledger-panel .ev-balance b,
+#screen-stage .ledger-panel .ev-foot-amount { color: #101a21; }
+#screen-stage .ledger-panel .ev-row[aria-pressed="true"] .ev-row-name small,
+#screen-stage .ledger-panel .ev-sheet-head > div > small,
+#screen-stage .ledger-panel .ev-ledger-foot > div > small,
+#screen-stage .ledger-panel .ev-balance span,
+#screen-stage .ledger-panel .ev-auth-tile,
+#screen-stage .ledger-panel .ev-state,
+#screen-stage .ledger-panel .ev-foot-tx code { color: #10252e; }
+
 </style>
   </template>
 
@@ -3416,6 +3430,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <span id="source-status" role="status">正在讀取</span>
           <button type="button" id="refresh-data">更新</button>
         </div>
+        <a href="https://kelvinchoi0404-max.github.io/AgentKernel-preview/studio-history/" class="revision-link">版本對照</a>
         <div id="screen-controls">
           <label for="screen-ratio" class="sr-only">大屏比例</label>
           <select id="screen-ratio"><option value="auto">自動比例</option><option value="wide">16:9</option><option value="classic">4:3</option></select>
