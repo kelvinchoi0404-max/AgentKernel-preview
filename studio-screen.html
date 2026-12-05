@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e9eae5">
+  <meta name="sandbox-endpoint" content="https://agentkernel-shared-sandbox.onrender.com/demo-api/transfers">
   <title>AgentKernel Studio · 單屏工作台</title>
   <style>
 @font-face {
@@ -2453,6 +2454,46 @@ html, body {
 .screen-expanded-tasks strong { font-size: 14px; }
 .screen-expanded-tasks small { font-size: 12px; color: #596250; }
 
+#source-bar { min-width: 0; }
+#source-bar button {
+  border: 1px solid #aeb5a9;
+  border-radius: 15px;
+  padding: 3px 9px;
+  font: 500 12px/1.35 var(--text);
+  color: #292d27;
+  background: #ffffff36;
+}
+#source-bar[data-state="error"] .sample-light { background: #a34d36; }
+#source-bar[data-state="loading"] .sample-light { background: #9e884b; }
+#source-bar[data-state="error"] #source-status { color: #782f23; }
+#source-status {
+  max-width: 27ch;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#source-form, #source-form label, #local-fields { display: grid; gap: 8px; }
+#source-form, #local-fields { gap: 13px; }
+#source-form select, #source-form input {
+  padding: 9px;
+  border: 1px solid #bfc5b9;
+  border-radius: 9px;
+  background: #fffefa;
+  color: var(--ink);
+}
+#source-form small, #source-form p { font-size: 13px; color: #4f5848; }
+#source-hint { overflow-wrap: anywhere; }
+#screen-stage .ledger-panel .ev-queue.sandbox-long-list { overflow-y: auto; }
+#screen-stage .ev-foot-tx { min-width: 0; }
+#screen-stage .ev-foot-tx code {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.sandbox-empty { align-self: center; color: #646a60; }
+.ev-document dd { overflow-wrap: anywhere; }
+
 </style>
 
 
@@ -2750,7 +2791,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div id="screen-stage" data-ratio="wide">
   <header class="appbar">
     <span class="wordmark"><span class="kernel-mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentKernel<span class="edition">Studio</span></span>
-    <div class="app-meta"><span class="sample-light"></span>模擬帳簿<span class="meta-rule"></span><time datetime="2026-12-05">2026.12.05</time></div>
+    <div class="app-meta" id="source-bar" data-state="loading"><span class="sample-light"></span><span id="source-name">共享沙盒</span><span class="meta-rule"></span><span id="source-status" role="status">正在讀取</span><button type="button" id="refresh-data">更新</button><button type="button" id="source-settings">資料來源</button></div>
     <div id="screen-controls">
       <label for="screen-ratio" class="sr-only">大屏比例</label>
       <select id="screen-ratio"><option value="auto">自動比例</option><option value="wide">16:9</option><option value="classic">4:3</option></select>
@@ -2760,7 +2801,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </header>
   <main id="workspace" class="workbench">
     <header class="workspace-header">
-      <div class="workspace-title"><h1 aria-label="Workspace">W<span class="word-o">O</span>RKSPACE</h1><button id="new-task" class="black-pill"><span aria-hidden="true">+</span>新增待辦</button></div>
+      <div class="workspace-title"><h1 aria-label="Workspace">W<span class="word-o">O</span>RKSPACE</h1><button id="new-task" class="black-pill" disabled><span aria-hidden="true">+</span>新增待辦</button></div>
       <dl id="headline-counts" class="headline-counts" aria-label="工作台總數"></dl>
     </header>
     <section class="channel-block" aria-labelledby="channel-title">
@@ -2771,7 +2812,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="desk-left">
         <section id="analytics" class="analytics-panel" aria-label="隊列分析"></section>
         <section id="tasks" class="task-panel" aria-labelledby="tasks-heading">
-          <div class="task-head"><div class="task-caption"><h2 id="tasks-heading">當日待辦</h2><span id="task-count"></span></div><div class="task-filters" role="group" aria-label="待辦篩選"><button data-task-filter="all" aria-pressed="true">全部</button><button data-task-filter="open" aria-pressed="false">待跟進</button><button data-task-filter="done" aria-pressed="false">已完成</button></div><button id="expand-tasks" type="button" aria-haspopup="dialog">展開待辦</button></div>
+          <div class="task-head"><div class="task-caption"><h2 id="tasks-heading" title="跟進便箋只儲存在此瀏覽器">跟進待辦</h2><span id="task-count"></span></div><div class="task-filters" role="group" aria-label="待辦篩選"><button data-task-filter="all" aria-pressed="true">全部</button><button data-task-filter="open" aria-pressed="false">待跟進</button><button data-task-filter="done" aria-pressed="false">已完成</button></div><button id="expand-tasks" type="button" aria-haspopup="dialog">展開待辦</button></div>
           <div class="screen-task-viewport" id="task-viewport"><div class="task-rail" id="task-cards"></div></div>
         </section>
       </div>
@@ -2783,237 +2824,298 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
   </div>
   <dialog id="sheet" aria-labelledby="sheet-title"><div class="sheet-head"><h2 id="sheet-title"></h2><form method="dialog"><button class="sheet-close" aria-label="關閉">×</button></form></div><div id="sheet-body"></div></dialog>
-  <dialog id="new-dialog" aria-labelledby="new-title"><div class="sheet-head"><h2 id="new-title">新增待辦</h2><form method="dialog"><button class="sheet-close" aria-label="關閉">×</button></form></div>
+  <dialog id="new-dialog" aria-labelledby="new-title"><div class="sheet-head"><h2 id="new-title">新增本機待辦</h2><form method="dialog"><button class="sheet-close" aria-label="關閉">×</button></form></div>
     <form id="task-form"><label>待辦名稱<input name="title" required maxlength="64" autocomplete="off" placeholder="例如，核對收款專戶" autofocus></label><label>關聯指令<select name="record" required></select></label><div class="form-actions"><button type="button" id="cancel-task">取消</button><button type="submit" class="submit-task">加入待辦</button></div></form>
   </dialog>
+  <dialog id="source-dialog" aria-labelledby="source-title">
+    <div class="sheet-head"><h2 id="source-title">資料來源</h2><form method="dialog"><button class="sheet-close" aria-label="關閉">×</button></form></div>
+    <form id="source-form">
+      <label>沙盒<select name="source"><option value="shared">共享示範沙盒</option><option value="local">本機 API 工作區</option></select></label>
+      <div id="local-fields" hidden>
+        <p>從本機 4173 或 5173 連接埠開啟工作台，可讀取本機 8000 連接埠的沙盒。</p>
+        <label>工作區編號<input name="workspace" autocomplete="off" maxlength="128" placeholder="ws-…" pattern="[A-Za-z0-9_-]+"></label>
+        <label>匯款角色金鑰<input name="key" type="password" autocomplete="off" spellcheck="false"></label>
+        <small>金鑰只在這個分頁的記憶體中使用。</small>
+      </div>
+      <p id="source-hint"></p>
+      <div class="form-actions"><button type="button" id="cancel-source">取消</button><button type="submit" class="submit-task">讀取沙盒</button></div>
+    </form>
+  </dialog>
 <script>
-// Each record is a separate simulated CNY ledger. Events are in Hong Kong local time.
-(() => {
-  const records = [
-    {
-      id: 'WMC-001', title: '深港原路匯回', payer: '香港投資專戶 ·· 4108', receiver: '深圳配對專戶 ·· 7602',
-      amount: 30000, state: 'pending', time: '14:32', date: '2026-12-05', tx: 'TR-DEMO-001',
-      owner: '香港營運', balances: [70000, 30000, 0],
-      events: [
-        {time: '14:20', title: '讀入原授權', note: '授權版本 1 指定由香港投資專戶匯回人民幣 30,000 元。'},
-        {time: '14:22', title: '攔截未配對帳戶', note: '該次提交的收款尾號為 7710。配對紀錄為 7602，香港端未扣款。'},
-        {time: '14:26', title: '香港端已扣款', posting: 'debit', note: '收款帳戶核對一致，30,000 元由香港餘額轉入在途。'},
-        {time: '14:32', title: '客服查回原交易', note: '重試返回 TR-DEMO-001。扣款次數維持一次，等候深圳模擬回執。'}
-      ]
-    },
-    {
-      id: 'WMC-002', title: '配對專戶結算', payer: '香港投資專戶 ·· 3816', receiver: '深圳配對專戶 ·· 4915',
-      amount: 18500, state: 'settled', time: '13:48', date: '2026-12-05', tx: 'TR-DEMO-002',
-      owner: '深圳對帳', balances: [81500, 0, 18500],
-      events: [
-        {time: '13:31', title: '配對授權已核實', note: '兩端模擬帳戶與授權版本一致，核准金額為人民幣 18,500 元。'},
-        {time: '13:37', title: '香港端已匯出', posting: 'debit', note: '建立 TR-DEMO-002 並記錄一筆香港扣款。'},
-        {time: '13:48', title: '深圳端確認入帳', posting: 'credit', note: '收款分錄與香港扣款金額相符，已發出一張完成回條。'}
-      ]
-    },
-    {
-      id: 'WMC-003', title: '客戶授權待提交', payer: '香港投資專戶 ·· 0564', receiver: '深圳配對專戶 ·· 3107',
-      amount: 9200, state: 'authorized', time: '12:15', date: '2026-12-05', tx: null,
-      owner: '香港營運', balances: [100000, 0, 0],
-      events: [
-        {time: '12:07', title: '載入配對資料', note: '模擬客戶的原匯款專戶尾號為 3107。'},
-        {time: '12:15', title: '已取得客戶授權', note: '授權金額為人民幣 9,200 元，等待香港營運人員提交。'}
-      ]
-    },
-    {
-      id: 'WMC-004', title: '收款帳戶待核對', payer: '香港投資專戶 ·· 6381', receiver: '深圳配對專戶 ·· 5049',
-      amount: 24500, state: 'blocked', time: '11:42', date: '2026-12-05', tx: null,
-      owner: '覆核小組', balances: [100000, 0, 0],
-      events: [
-        {time: '11:30', title: '讀入原授權', note: '客戶授權將人民幣 24,500 元匯回尾號 5049 的配對專戶。'},
-        {time: '11:42', title: '本次提交已攔截', note: '提交帳戶尾號 5094 與配對紀錄不符。原授權保留，可更正後再提交。'}
-      ]
-    },
-    {
-      id: 'WMC-005', title: '深圳回執待收', payer: '香港投資專戶 ·· 2753', receiver: '深圳配對專戶 ·· 8240',
-      amount: 12600, state: 'pending', time: '10:21', date: '2026-12-05', tx: 'TR-DEMO-005',
-      owner: '深圳對帳', balances: [87400, 12600, 0],
-      events: [
-        {time: '10:02', title: '核實授權與餘額', note: '配對帳戶、幣種及可用餘額已核實。'},
-        {time: '10:09', title: '香港端已扣款', posting: 'debit', note: '人民幣 12,600 元已轉入在途，交易編號為 TR-DEMO-005。'},
-        {time: '10:21', title: '查詢收款進度', note: '深圳模擬端尚未送達確認訊息，在途餘額保留。'}
-      ]
-    },
-    {
-      id: 'WMC-006', title: '跨日對帳完成', payer: '香港投資專戶 ·· 1649', receiver: '深圳配對專戶 ·· 0926',
-      amount: 46800, state: 'settled', time: '09:06', date: '2026-12-05', tx: 'TR-DEMO-006',
-      owner: '帳務覆核', openingBalances: [53200, 46800, 0], balances: [53200, 0, 46800],
-      events: [
-        {time: '08:50', title: '載入上日匯出紀錄', note: '香港扣款已於上日入帳，今日開帳時仍有人民幣 46,800 元在途。'},
-        {time: '09:02', title: '收妥深圳回執', posting: 'credit', note: '收款帳戶及實收金額核對一致，完成回條已產生。'},
-        {time: '09:06', title: '重送回執已查回', note: '模擬適配器重送同一筆確認，仍對應原收款分錄及回條。'}
-      ]
-    }
-  ];
-
-  const drawings = {
-    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-    list: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.5M3 12h.5M3 18h.5"/>',
-    arrowUpRight: '<path d="M6 18 18 6M7 6h11v11"/>',
-    chevronRight: '<path d="m9 5 7 7-7 7"/>',
-    chevronDown: '<path d="m5 9 7 7 7-7"/>',
-    check: '<path d="m4 12 5.1 5.1L20 6.9"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
-    shield: '<path d="m12 2 8 3v6c0 5.1-3.3 8.6-8 11-4.7-2.4-8-5.9-8-11V5z"/><path d="m8 12 2.6 2.6L16 9"/>',
-    bank: '<path d="m2 8 10-5.5L22 8H2Zm1 13h18M5 18h14M6 10.5V16m6-5.5V16m6-5.5V16"/>',
-    activity: '<path d="M2 13h5l3-9 4 16 3-9 2 2h3"/>',
-    search: '<circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.5 15.5 5 5"/>',
-    filter: '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>',
-    copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
-    arrowRight: '<path d="M3 12h17m-6-6 6 6-6 6"/>',
-    layers: '<path d="m12 2 10 5.5L12 13 2 7.5 12 2Zm-9 10 9 5 9-5M3 16.5l9 5 9-5"/>',
-    rows: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/>',
-    chevrons: '<path d="m5 7 5 5-5 5m7-10 5 5-5 5"/>',
-    checkCircle: '<circle cx="12" cy="12" r="9"/><path d="m7.8 12 2.8 2.8 5.7-5.7"/>',
-    chevronLeft: '<path d="m15 5-7 7 7 7"/>',
-    x: '<path d="m6 6 12 12M18 6 6 18"/>',
-    receipt: '<path d="M5 3h14v18l-2.4-1.6-2.3 1.6-2.3-1.6-2.3 1.6-2.3-1.6L5 21zM8 7h8M8 11h8M8 15h4"/>',
-    route: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h9"/>',
-    link: '<path d="m9.5 14.5 5-5m-3.5-2L13.5 5a4 4 0 0 1 5.7 5.7l-2.5 2.5m-3.7 3.3L10.5 19a4 4 0 0 1-5.7-5.7l2.5-2.5"/>',
-    alert: '<path d="m10.2 4.3-8 14A1.8 1.8 0 0 0 3.7 21h16.6a1.8 1.8 0 0 0 1.5-2.7l-8-14a2.1 2.1 0 0 0-3.6 0Z"/><path d="M12 8v5m0 3.5v.1"/>',
-    columns: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16"/>',
-    inbox: '<path d="m6 4-4 11v4a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-4L18 4H6Zm-4 11h6l2 3h4l2-3h6"/>',
-    sliders: '<path d="M3 7h7m4 0h7M3 17h3m4 0h11"/><circle cx="12" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'
+(function sandboxData() {
+  const owners = {
+    "authorized": "香港營運",
+    "awaiting_confirmation": "深圳對帳",
+    "needs_review": "覆核小組",
+    "settled": "帳務覆核"
   };
-  const icons = Object.fromEntries(Object.entries(drawings).map(([name, drawing]) => [
-    name,
-    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + drawing + '</svg>'
-  ]));
-  const currency = new Intl.NumberFormat('en-US', {maximumFractionDigits: 0});
-  window.LayoutStudy = {records, icons, money: amount => currency.format(amount)};
+  const states = {
+    authorized: "authorized",
+    awaiting_confirmation: "pending",
+    needs_review: "review",
+    settled: "settled"
+  };
+  const eventNames = {
+    authorized: "載入原授權",
+    submitted: "香港端已扣款",
+    settled: "深圳端已入帳",
+    duplicate: "查回已有紀錄",
+    needs_review: "需要人工覆核",
+    blocked: "提交已攔截",
+    unmatched: "回執未能配對"
+  };
+  const actors = {
+    hk_operator: "香港營運人員",
+    hk_agent: "香港 Agent",
+    sz_partner: "深圳模擬機構"
+  };
+  const names = {
+    HK_DEBIT_POSTED: "扣款分錄已寫入",
+    SZ_CREDIT_POSTED: "收款分錄已寫入",
+    AUTHORIZATION_READY: "原授權已建立",
+    ACCOUNT_MISMATCH: "收款帳戶不符",
+    AMOUNT_MISMATCH: "金額不符",
+    CURRENCY_MISMATCH: "幣種不符",
+    ORIGINAL_TRANSACTION: "沿原交易號查詢",
+    ALREADY_CREDITED: "已記錄入帳",
+    MANUAL_REVIEW_REQUIRED: "等待人工核對"
+  };
+  const amountFormat = new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 2
+  });
+  const money = value => amountFormat.format(value);
+  const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+
+  function localTime(iso) {
+    const utc = Date.parse(iso);
+    if (!Number.isFinite(utc)) throw new Error("沙盒記錄缺少有效時間。");
+    const hk = new Date(utc + 8 * 3600000).toISOString();
+    return {
+      date: hk.slice(0, 10),
+      time: hk.slice(11, 16)
+    };
+  }
+
+  function minor(value) {
+    if (!Number.isSafeInteger(value)) throw new Error("沙盒回傳的金額格式有誤。");
+    return value;
+  }
+
+  function record(row, workspace) {
+    const d = row.detail;
+    if (!d || !row.business_ref || row.business_ref !== d.business_ref || d.workspace_id !== workspace || !states[d.status] || d.currency !== "CNY" || !Array.isArray(d.legs) || !Array.isArray(d.attempts)) throw new Error("匯款清單與明細不一致，請重新讀取。");
+    const events = d.attempts.map(e => ({
+      ...localTime(e.at),
+      at: e.at,
+      title: eventNames[e.result] || e.result,
+      note: [actors[e.actor] || e.actor, names[e.reason_code] || e.reason_code].filter(Boolean).join(" · ")
+    }));
+    const latest = [row.updated_at, ...events.map(e => e.at)].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+    const time = latest ? localTime(latest) : {
+      date: "",
+      time: "—"
+    };
+    const raw = d.balances_minor;
+    const legs = d.legs.map(l => {
+      if (l.kind !== "debit" && l.kind !== "credit") throw new Error("沙盒分錄類型無法識別。");
+      return {
+        ...localTime(l.at),
+        kind: l.kind,
+        minor: minor(l.amount_minor)
+      };
+    });
+    return {
+      id: d.business_ref,
+      title: String(row.title || d.business_ref),
+      owner: row.status === d.status ? (row.owner || owners[d.status]) : owners[d.status],
+      state: states[d.status],
+      amount: minor(d.amount_minor) / 100,
+      ...time,
+      tx: d.transaction_id,
+      balances: [minor(raw.hk) / 100, minor(raw.in_transit) / 100, minor(raw.sz) / 100],
+      transitMinor: raw.in_transit,
+      payer: d.accounts.hk,
+      receiver: d.accounts.sz,
+      events,
+      legs,
+      authorization: d.authorization,
+      receipt: d.receipt_id,
+      debits: d.debit_count,
+      credits: d.credit_count
+    };
+  }
+  async function json(url, options) {
+    const resp = await fetch(url, {
+      credentials: "omit",
+      cache: "no-store",
+      ...options
+    });
+    if (!resp.ok) {
+      const errors = {
+        401: "角色金鑰無效。",
+        403: "此角色無法讀取該工作區。",
+        404: "找不到沙盒或工作區。",
+        429: "請稍後再試。",
+        503: "沙盒暫時忙碌。"
+      };
+      throw new Error(`${errors[resp.status] || "沙盒未能回應。"}（HTTP ${resp.status}）`);
+    }
+    if (!resp.headers.get("content-type")?.includes("json")) throw new Error("服務未回傳沙盒 JSON。");
+    return resp.json();
+  }
+
+  function localOrigin() {
+    return location.protocol === "http:" && ["localhost", "127.0.0.1"].includes(location.hostname) && ["4173", "5173"].includes(location.port);
+  }
+  async function read(connection, signal) {
+    let payload;
+    let source;
+    if (connection.type === "local") {
+      if (!localOrigin()) throw new Error("請從本機的 4173 或 5173 連接埠開啟工作台。");
+      const root = `http://${location.hostname}:8000/api/v1/workspaces/${encodeURIComponent(connection.workspace)}/transfers`;
+      const options = {
+        signal,
+        redirect: "error",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${connection.key}`
+        }
+      };
+      const list = await json(root, options);
+      if (!Array.isArray(list.items)) throw new Error("沙盒清單格式有誤。");
+      const items = await Promise.all(list.items.map(async row => ({
+        ...row,
+        detail: await json(`${root}/${encodeURIComponent(row.business_ref)}`, options)
+      })));
+      payload = {
+        workspace_id: connection.workspace,
+        items,
+        as_of: new Date().toISOString()
+      };
+      source = "本機沙盒";
+    } else {
+      const configured = document.querySelector('meta[name="sandbox-endpoint"]').content;
+      const base = location.protocol === "file:" ? "https://kelvinchoi0404-max.github.io/AgentKernel-preview/" : location.href;
+      const url = new URL(configured, base);
+      payload = await json(url, {
+        signal,
+        headers: {
+          Accept: "application/json"
+        }
+      });
+      source = payload.mode === "snapshot" ? "沙盒快照" : "共享沙盒";
+    }
+    if (!payload.workspace_id || !Array.isArray(payload.items) || !payload.as_of) throw new Error("讀取的資料缺少沙盒工作區或擷取時間。");
+    const asOf = localTime(payload.as_of);
+    const records = payload.items.map(row => record(row, payload.workspace_id));
+    if (new Set(records.map(r => r.id)).size !== records.length) throw new Error("清單包含重複的業務編號。");
+    return {
+      records,
+      workspace: payload.workspace_id,
+      asOf,
+      source,
+      mode: payload.mode
+    };
+  }
+  const drawings = {
+    receipt: '<path d="M5 3h14v18l-2.4-1.6-2.3 1.6-2.3-1.6-2.3 1.6-2.3-1.6L5 21zM8 7h8M8 11h8M8 15h4"/>',
+    layers: '<path d="m12 2 10 5.5L12 13 2 7.5 12 2Zm-9 10 9 5 9-5M3 16.5l9 5 9-5"/>',
+    bank: '<path d="m2 8 10-5.5L22 8H2Zm1 13h18M5 18h14M6 10.5V16m6-5.5V16m6-5.5V16"/>',
+    rows: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/>',
+    shield: '<path d="m12 2 8 3v6c0 5.1-3.3 8.6-8 11-4.7-2.4-8-5.9-8-11V5z"/><path d="m8 12 2.6 2.6L16 9"/>',
+    route: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h9"/>'
+  };
+  const icons = Object.fromEntries(Object.entries(drawings).map(([key, svg]) => [key, `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg}</svg>`]));
+  window.LayoutStudy = {
+    icons,
+    money
+  };
+  window.SandboxData = {
+    read,
+    localOrigin,
+    escape,
+    money
+  };
 })();
 
 </script>
 <script>
-(() => {
-  const amountFormat = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
-  const money = value => '¥' + amountFormat.format(Math.abs(value));
-  const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + money(value);
-  const hourLabel = hour => String(hour).padStart(2, '0');
-  const allRecords = () => window.LayoutStudy?.records || [];
+(function sandboxChart() {
+  const {
+    money,
+    escape
+  } = window.SandboxData;
+  const fmt = n => (n < 0 ? "−" : "") + "¥" + money(Math.abs(n) / 100);
 
-  function hourlySummary(records) {
-    const fallback = allRecords();
-    const days = (records.length ? records : fallback).map(record => record.date).sort();
-    const day = days.at(-1);
-    const period = records.filter(record => record.date === day);
-    const hours = Array.from({length: 24}, (_, hour) => ({
-      hour, events: 0, intervals: [0, 0, 0, 0, 0, 0], debit: 0, credit: 0
+  function summarize(records, date) {
+    const hours = Array.from({
+      length: 24
+    }, (_, hour) => ({
+      hour,
+      slots: [0, 0, 0, 0, 0, 0],
+      events: 0,
+      debit: 0,
+      credit: 0
     }));
-    let latest = null;
-    let opening = 0;
-    for (const record of period) {
-      opening += record.openingBalances?.[1] || 0;
-      for (const event of record.events) {
-        if (event.date && event.date !== day) continue;
-        const [hour, minute] = event.time.split(':').map(Number);
-        const bucket = hours[hour];
-        bucket.events++;
-        bucket.intervals[Math.floor(minute / 10)]++;
-        if (event.posting === 'debit' || event.posting === 'credit') {
-          bucket[event.posting] += record.amount;
-          const time = hour * 60 + minute;
-          if (!latest || time > latest.time) latest = {hour, time, side: event.posting};
-        }
+    let closing = 0,
+      events = 0,
+      debit = 0,
+      credit = 0;
+    for (const r of records) {
+      closing += r.transitMinor;
+      for (const e of r.events.filter(e => e.date === date)) {
+        const [h, m] = e.time.split(":").map(Number);
+        hours[h].slots[Math.floor(m / 10)]++;
+        hours[h].events++;
+        events++;
+      }
+      for (const leg of r.legs.filter(e => e.date === date)) {
+        hours[Number(leg.time.slice(0, 2))][leg.kind] += leg.minor;
+        if (leg.kind === "debit") debit += leg.minor;
+        else credit += leg.minor;
       }
     }
-
-    // Keep selected records on the same time axis as the other records for this day.
-    const displayHours = hours.filter(bucket => bucket.events).map(bucket => bucket.hour);
-    for (const record of fallback.filter(item => item.date === day)) {
-      for (const event of record.events) {
-        if (!event.date || event.date === day) displayHours.push(Number(event.time.slice(0, 2)));
-      }
-    }
-    const visible = displayHours.length
-      ? hours.slice(Math.min(...displayHours), Math.max(...displayHours) + 1)
-      : [];
-    const total = name => visible.reduce((sum, item) => sum + item[name], 0);
-    const debit = total('debit');
-    const credit = total('credit');
+    const active = hours.filter(h => h.events || h.credit || h.debit);
+    const visible = active.length ? hours.slice(active[0].hour, active.at(-1).hour + 1) : [];
     return {
-      hours: visible, events: total('events'), records: period.length, latest,
-      debit, credit, net: debit - credit, opening, closing: opening + debit - credit
+      hours: visible,
+      events,
+      debit,
+      credit,
+      net: debit - credit,
+      closing,
+      opening: closing - debit + credit
     };
   }
 
-  function timeAxis(hours) {
-    return '<div class="sca-hours">' + hours.map(item =>
-      '<span>' + hourLabel(item.hour) + '</span>'
-    ).join('') + '</div>';
+  function draw(records, date) {
+    const s = summarize(records, date),
+      peak = Math.max(1, ...s.hours.map(h => h.events));
+    const volume = Math.max(1, ...s.hours.flatMap(h => [h.debit, h.credit]));
+    const axis = `<div class="sca-hours">${s.hours.map(h=>`<span>${h.hour.toString().padStart(2,"0")}</span>`).join("")}</div>`;
+    const chart = (content, cls) => `<div class="sca-chart" aria-hidden="true"><div class="${cls}">${content}</div>${axis}</div>`;
+    const dots = s.hours.map(h => `<div class="sca-hour-stems" style="--stem:${10+25*h.events/peak}px">${h.slots.map(n=>`<span class="sca-stem${n?" has-event":""}"><b>${"<i></i>".repeat(Math.min(n,6))}</b></span>`).join("")}</div>`).join("");
+    const bars = s.hours.map((h, i) => `<div class="sca-hour-flow">${["debit","credit"].filter(k=>h[k]).map(k=>`<div class="sca-bar sca-${k}${i===s.hours.length-1?" sca-latest":""}" style="height:${h[k]/volume*48}%"><i style="flex-grow:1"></i></div>`).join("")}</div>`).join("");
+    return `<header class="sca-header"><h2>匯款分析</h2><button class="sca-expand" type="button" data-analytics-details aria-haspopup="dialog" aria-label="查看匯款分析明細"><span></span></button></header>
+      <div class="sca-row"><div class="sca-copy"><h3>當日事件</h3><div class="sca-inline"><strong>${s.events}</strong><span>${records.length} 筆指令</span></div></div>${chart(dots,"sca-dot-plot")}</div>
+      <div class="sca-row"><div class="sca-copy"><h3>淨在途變動</h3><strong>${fmt(s.net)}</strong><small>期末在途 ${fmt(s.closing)}</small></div>${chart(bars,"sca-flow-plot")}</div>`;
   }
 
-  function eventChart(data) {
-    const peak = Math.max(1, ...data.hours.map(item => item.events));
-    const columns = data.hours.map(item => {
-      const height = item.events ? 9 + Math.round(item.events / peak * 25) : 2;
-      const stems = item.intervals.map(count => {
-        const dots = '<i></i>'.repeat(count);
-        return '<span class="sca-stem' + (count ? ' has-event' : '') + '"><b>' + dots + '</b></span>';
-      }).join('');
-      return '<div class="sca-hour-stems" title="' + hourLabel(item.hour) + ' 時 · ' + item.events +
-        ' 個事件" style="--stem:' + height + 'px">' + stems + '</div>';
-    }).join('');
-    return '<div class="sca-chart" aria-hidden="true"><div class="sca-dot-plot">' + columns +
-      '</div>' + timeAxis(data.hours) + '</div>';
+  function details(records, date) {
+    const s = summarize(records, date);
+    const row = h => `<tr><th scope="row">${h.hour}:00</th><td>${h.events}</td><td>${fmt(h.debit)}</td><td>${fmt(h.credit)}</td><td>${fmt(h.debit-h.credit)}</td></tr>`;
+    return `<div class="sca-detail"><p>${escape(date)} · 香港時間。事件數取自沙盒操作紀錄，金額取自該日扣款和入帳分錄。</p><div class="sca-table-wrap"><table><caption>逐時匯款 · 人民幣</caption><thead><tr><th>時段</th><th>事件</th><th>匯出</th><th>深圳入帳</th><th>淨變動</th></tr></thead><tbody>${s.hours.map(row).join("")}</tbody><tfoot><tr><th>合計</th><td>${s.events}</td><td>${fmt(s.debit)}</td><td>${fmt(s.credit)}</td><td>${fmt(s.net)}</td></tr></tfoot></table></div><p class="sca-reconcile">期初在途 ${fmt(s.opening)}，期末在途 ${fmt(s.closing)}。</p></div>`;
   }
-
-  function signedBar(value, peak, side, highlight) {
-    if (!value) return '';
-    const unit = 10000;
-    const pieces = [];
-    for (let rest = value; rest > 0; rest -= unit) {
-      pieces.push('<i style="flex-grow:' + Math.min(rest, unit) / unit + '"></i>');
-    }
-    return '<div class="sca-bar sca-' + side + (highlight ? ' sca-latest' : '') +
-      '" style="height:' + (value / peak * 48) + '%">' + pieces.join('') + '</div>';
-  }
-
-  function postingChart(data) {
-    const peak = Math.max(1, ...data.hours.map(item => Math.max(item.debit, item.credit)));
-    const bars = data.hours.map(item => {
-      const side = data.latest?.hour === item.hour ? data.latest.side : null;
-      return '<div class="sca-hour-flow" title="' + hourLabel(item.hour) + ' 時 · 匯出 ' +
-        money(item.debit) + ' · 入帳 ' + money(item.credit) + '">' +
-        signedBar(item.debit, peak, 'debit', side === 'debit') +
-        signedBar(item.credit, peak, 'credit', side === 'credit') + '</div>';
-    }).join('');
-    return '<div class="sca-chart" aria-hidden="true"><div class="sca-flow-plot">' + bars +
-      '</div>' + timeAxis(data.hours) + '</div>';
-  }
-
-  function render(records = allRecords()) {
-    const data = hourlySummary(records);
-    return '<header class="sca-header"><h2>匯款分析</h2>' +
-      '<button type="button" class="sca-expand" data-analytics-details aria-label="查看匯款分析明細" aria-haspopup="dialog">' +
-      '<span aria-hidden="true"></span></button></header>' +
-      '<div class="sca-row"><div class="sca-copy"><h3>當日事件</h3><div class="sca-inline">' +
-      '<strong>' + data.events + '</strong><span>' + data.records + ' 筆指令</span></div></div>' +
-      eventChart(data) + '</div>' +
-      '<div class="sca-row"><div class="sca-copy"><h3>淨在途變動</h3><strong>' + signed(data.net) +
-      '</strong><small>期末在途 ' + money(data.closing) + '</small></div>' + postingChart(data) + '</div>';
-  }
-
-  function details(records = allRecords()) {
-    const data = hourlySummary(records);
-    const rows = data.hours.map(item =>
-      '<tr><th scope="row">' + hourLabel(item.hour) + ':00</th><td>' + item.events + '</td><td>' +
-      money(item.debit) + '</td><td>' + money(item.credit) + '</td><td>' +
-      signed(item.debit - item.credit) + '</td></tr>').join('');
-    return '<div class="sca-detail"><p>香港時間。每點代表一個事件，按十分鐘分組，莖高表示該小時的事件總數。匯出增加在途金額，深圳入帳減少在途金額。</p>' +
-      '<div class="sca-table-wrap"><table><caption>逐小時明細 · 人民幣</caption><thead><tr>' +
-      '<th scope="col">時段</th><th scope="col">事件</th><th scope="col">匯出</th>' +
-      '<th scope="col">深圳入帳</th><th scope="col">淨在途變動</th></tr></thead><tbody>' + rows +
-      '</tbody><tfoot><tr><th scope="row">合計</th><td>' + data.events + '</td><td>' + money(data.debit) +
-      '</td><td>' + money(data.credit) + '</td><td>' + signed(data.net) + '</td></tr></tfoot></table></div>' +
-      '<p class="sca-reconcile">期初在途 ' + money(data.opening) + '，期末在途 ' + money(data.closing) + '。</p></div>';
-  }
-  window.StudioCharts = {render, details};
+  window.SandboxChart = {
+    draw,
+    details
+  };
 })();
 
 </script>
@@ -3129,329 +3231,360 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 </script>
 <script>
-(function initStudio() {
+(function sandboxWorkbench() {
+  const $ = id => document.getElementById(id);
   const {
-    records,
-    icons
+    icons,
+    money
   } = window.LayoutStudy;
-  const find = selector => document.querySelector(selector);
-  const all = selector => Array.from(document.querySelectorAll(selector));
-  const recordById = new Map(records.map(record => [record.id, record]));
-  const channels = [{
-    name: "全部隊列",
-    code: "ALL DESKS",
-    icon: "layers",
-    owner: "all"
-  }, {
-    name: "香港營運",
-    code: "HONG KONG",
-    icon: "bank",
-    owner: "香港營運"
-  }, {
-    name: "深圳對帳",
-    code: "SHENZHEN",
-    icon: "rows",
-    owner: "深圳對帳"
-  }, {
-    name: "覆核小組",
-    code: "CONTROL",
-    icon: "shield",
-    owner: "覆核小組"
-  }, {
-    name: "帳務覆核",
-    code: "AUDIT",
-    icon: "receipt",
-    owner: "帳務覆核"
-  }];
+  const {
+    escape: h
+  } = window.SandboxData;
+  const desks = [
+    ["all", "全部隊列", "ALL DESKS", "layers"],
+    ["香港營運", "香港營運", "HONG KONG", "bank"],
+    ["深圳對帳", "深圳對帳", "SHENZHEN", "rows"],
+    ["覆核小組", "覆核小組", "CONTROL", "shield"],
+    ["帳務覆核", "帳務覆核", "AUDIT", "receipt"]
+  ];
   const faces = {
     "香港營運": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAWCAIAAABL1vtsAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAUESURBVDhPJZTrM5tpGMbfP2n/gP2yn3dn9tDpl7YzlqXiEFOLapUeWIeqNA5FnFoRxFITguQNOUgQQmlSWVRSpNQpJ5E37/l9r51XZ65Pz33Nb67nvu/nIeZx34psK7JJZM+zeStcVYDThcXpb1hO4FMCOzFsf8Xavkz6ub4V+rmTKbYLuXb5/gKKrFBbUESQyLEgh5RVC9wDH//PAUbT2ORwLCDFIsMgfaNUBqfXCBxj2s+/XqIeuli1SyqclwtsUBEk8s1SsZV59kHSX8LHIMIjCrBXidTuTmjetXCZvBAhcKA5JBkcJOH9LA46Y3+viGq7mOVCDmGWVXNs5UeMncLPIAbQ/HXy34F379r7+tu6ax5V9Ok6YpdRAJIMXgFdZrAdgt51VeYUchy4R1gZtZdrjSLAIg7wZ5/33JPD2kp1Y0nhWGuLsbOxrb5y1jSRTlGQICsUpBCNw+8X+1xc6YL8J+Fmnh3CzOIcEOSrK9e40dzVtD7RY+9tWzF0b03pDNqHowNvjiNfZRYQIYtgAAqxEywtc402XkV8ZLozCCqHLCdHT0ydDe4hzdHCWHrDfeEyndh7Ppg05tGu0G4QvAwBECBLCiWGoy1xyEZXEPvCexbHsiQoEenklnXEM/r6wG5IrVrTa3PXK8P+Sc30kHbT54TEQoCUgsyDlUAhvg+rPVNLnMDO4FyAEhIUHQ9/so1o9lz6E8/osXM4MqtfH+kgjR0Oi4E634dIg1WCQOGdX8C9RDUScfgyuBRxUxAR2V7XPslpfvDrirF+VvPgddbPw1WFDmP7lKH1S3AJEqXYeMXN4TKFTW9GSySwweBchqTUWP5bYG20sUhX/sdif/X2WNNWz+PwZNuWacBm7Lu6iNx0AuJNCh6JKwS9aR0RxzqHmKhMDBClvWWbx9C4NlzrGag7c4z4B2r9bxsXOps+e+YFKiYrLf1uZAXErxBcpXqIU7gZxARAkgBRvj7dd41r39apuisKTE11ZFPDeNVDe5dGiAQhJwHqZjMEgOJxHMWyl24l9uQJCscswIuQFBIdWid76kpqc+9ZtVrj4+p5TbP3bfvpBgn6VEGIkijyQJrGfgRmD1NPbLDaOLYY0DcXBGhBjJ+beloGn5e5dC//M/buvu+b1Zbb9Q2JgwAEESJ4DjIoBuEA3++kHxNLdM0RzGmccQD3fWCCcOhzzrVXfxhsDOhfmRvUo3V53vedyaNQ9CQmMBAlcIjH4FuhWubZUsJBl27KHWdY45Q3IoARwXFTupb2ol9MNXeMpbf7i29Pt1V9/ei+Pot/CV1cxtiUkI4hGGSMLvoZKagJG5fnoMv2MExjm8NFKnER2g4MttSV//ZD618/6kt+H3uqsg91hD/5Dg8jp9HEWfrs4Hpznze5krV2voKUlf/ijgM5a0J1gNLtRi2rAZuFnBnX95bf+amr7Nbgo6zeJ/le21T4cOeSPj9hw19Yd5AxeDMvnGyJDQUW5BJW3LXhrlsqXGVerEW7N84mN48WPRtT2ubc5ppbvU25k0O1oSPfjHdsxj+0cTWxxfR40jWLXLEDeRZkzyCbsKLACpVNKrTzZQ7mqZt65Un2emMGT7hzdrV+wdfi2ekx+9vJo25nXONMv1hkKhYF9YJw3yJlzUARQaLEqqjIiqJZsdCOSpKtsdMNa8KblZTWd/3GFW2eO69z8y9d0iOSy3dBtYh8m5xPQmW+SfE/C9+DMWVSzB8AAAAASUVORK5CYII=",
     "深圳對帳": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABUAAAAXCAIAAABrvZPKAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAUASURBVDhPXZR7TBRXFMY3VluirVAQtQgIC4rapYoKAhrBYqKt0lqblsSqtTWpWmskqNAmArqNpVUeQotI4yLyEgWBRVcE6fJSERFRbMUHXWZnZuex89jZBZbZ2Z25zbiEVE/uX/ee3/m++zhX4RQFCYjgZfA8z3EcRTEkSeE4SZIUw1hsNhvP8y6XSwLiZOZkKNyzDoeDZVkTgsKQETdhDEWzNGMmSBOCIkYYwzCLxcIL43Lyq6GQALBYOZLEERgiUGSUZc0o2nGjuamuvq+72zQ8zNGUXAOGYBQRXE63rBuW9V2SaDAYcAwlTbAZhh7euZX2w/frViyLi1iWEB21d+f2mvILVsZMUySGYQZoeGxszE1O+H8xZEAQhCbwEYosyv517dIlW+Kiv9q4bmtcTOxi5WI/3+VhIcX5eTgi78KEEQRB8DzvhkVRVFA0C0GQjWWqS84tC/b/MmFN37Urhq6WjirNrg3xSk+PJfNmr4+N1mkbCILAcBKGYY7j3BZkHjIiLMve6dCvXbF0qb+vtjhPGHpkf9LD9LWXqtPWhPpFKucFeM/c8GGcXq+naBZBEBzH7Xb7hH/IiHCsJSszPSI0MDr4vcu5agA/xjsbn+sqe6qLM3cnrQ71jwgN9PP2OpaRSZppHMdhGGZZdoInzTRLWw7t37daFbZepWwsONFb9cfl4wef1muKUnad2r/z01XhSp+Z3tM9tm/b8a8BIkkSgiCapid4s5n+59HAtq1bIhcGR82f03a+oL+yqFeTg+oqr2QmX805lpuyZ+40hdebUzdv/Ghw8NkkP3H/FpLUFP6+KCggyNdzZbBfv/ai8OA2Ul9huV7TdPyI7pejddnq8NkzfWdMWRQyX9tQR9PyFgiCcLlcsj5HYOofU+NjVoQFzlHN87lZWog2N/xdWsjrrzYfO6I5+G1ZRkpMyNzAdz1Whod1d7UztBlBEIIgRFF+yworjmny8+OjVqpC/H2mKc6qD7P3Wp/XaoQ7NzpOH7+YfuDSb0cXeE5V+rytUgY1NdZzFsbtf4LnMLzqz3PrYqJWL18ctcR/86qFT3Rl4kAbf/daf2n2jYLM5M8TFnq/FeDl8X7w/HKNxsZZjUajzWaTJEm+f9ZEVGlKYiMjQgN8olX+kUHv5O5Pst66QrdWPq8tVO/cuGiGYnnQrAV+s6I+UF1r0FKkGUVR9xOUzw+FTY/7H+7YnhTo5xke5PVdYkx6UvyDkiy2paw1+8i+BNXexNiPY8OTPtmgKT4LwyiCIBRFuQ9P9m80EQRNtXe1pqbs+fnQ7hL1gaaTh9C6M7y+qjM39eQ3m9oq8pnhAQwZ4mxWBDdjOOlwOCZbSMHY7EYct41aOvVX77fUYt06sqVKvF030nzhdl5acfK2moKM+vKinrtdQzBsxEjOOuImnU65lxUuAJiRkRNZ6jk+03OPJlsfdY7fvQ56mxzttW3ZabVZhyty0r/+YtMbUxQpqWl25/9a160PJCAB0Nyi27I5IS/j8ODN+iFdxWD1maeXCu9dyKk+9VPj+dNFuSe2fpbY09P7GvySF4FcQHKOsITA4cyL/md/aR83lg9er7yvLe1rqaGhARuFAMkJHBIQXia/wvNOieeBJAIgAIkHDg7wLBglgRUBYwQQrUAaBS47EEXgBPJ49QdVAJcorwFRlBwOflSuIvJg3AoEmRQEDgAeAKfo4GV4VHhN/z/pyR2hZktpqAAAAABJRU5ErkJggg==",
     "覆核小組": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAVCAIAAAAra0KGAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAQiSURBVDhPTdNvTJR1HADw23rVq9abtubihWvSmqlNRlkYkbLK8qTQRpbQ3IBcqWSJJxNMhXKJKdBBoSFogKeQwCnyzyUyQAyCIy487rnneX7//z3PcweydG3NdkCr77vvi8++f/b9uhzHiUajjhWNytj83H3i2GFqWo5QHDkIqIj2IOYwZFqWRARalhWLxaSUyrZc/5cUC51hoJAWCfZday3+JH//zuyz357QpgKUAMaIkhyaQCklLeWKM8dRSnEqGOFYEMzMQ5696S8/n7YqMTP1xfTk1a3nz/79YD4S+sPiTHDKGBNKxqVlWYwxCCEwdSWJPhPIzdqSunr5m8nPbEpKdKesydqUNjncb1OTQYMStCRt2+acI4QQwYLjv2atn6pOpK5MWL/iiaSERzeuejIzZWXGS88VfZwNg2NyQQIECeUuKSUhBCAIKJQCa2O389wbVz3+yKtPP+ZOWpaR/FTmC8v3ZL6Wv2XDrXbfnCKcEYiRiYmLMYYxjicUKkk6z5/ZuvbZbWsSPFtT/NWeqzUHGw7nFe94w/Oh23+u+p5EeiQkLRWXlNKFVqEhAKV6XdmXb69YVpn/3o2qorvXvOJ2M+1v6vYWF2SkfVWQO8uB4NiEABD6nwQKUapVeD7bv3nDlaN7R+tKI51e587Fh3d7nZEr5bs/KC/cFWO6FPEGEeMuQshSTWpwrteUHCje9laxO+XiwZzplvKeyr0Nnu1GT/216qO+qjKHaAQbBjB1A7jiQ0KIKcIK2zapOly4K31d3roVBWmJPSf3+Eqyi95ZO/nzd4OXaq431jhEExxxzhmXLoTQgiQGNgU1uprPlea/X38gt2zbK8ELx6HfO970zfxkd3iwbWLAH+U6MDXThCZASzUJIZQzinQe/v3qj6culHzqzc8INZ60ehrYL03ORBcK3CDamCMBMDXOpZDW0obwYpiRmDDCI70VBTmndm7uLS0g7WdCbbXm0BU2M6xIkMIQMDXGRHxOIcSiQgBzjBQ37rGQr/zQ4XdTa3LcEz+Uhfx12kArnB5kOCioIQXjXEKIl24IYxw/d9MQRLuvIuMd9V/veL3v+D7ccQbfvBQaaJka7QaRgCUwwVDXTc6ly7IsIQSlFAAgCFRg+uEc6Kk9dmT7el9Jtub3iuEW/XY7nh5SJMSwAaFJ6cJubduO/5uUQggC9HmmB/oun96XdXr35sYjOVPtFXK0jYx3sZk7EoUINjCGlIn4hhb/07ZtxuXI4K3LDd97j35eWfhRW8UXYy0nAx1e7ZZPH+0yp4ZAZIpgk1LMuFSWE5dL2IndnQ62Nde3N1RebyjvPHssfLNxzF8b6GsO/9obCd4xw0HOkFJKqH/lYs1obC4Wi/05q6Q+CQP9M4Md+LdufaQTBPqlPqmwJihwbBWNRtVC/ANGEIt6qpaygQAAAABJRU5ErkJggg==",
     "帳務覆核": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAXCAIAAACAiijJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAATQSURBVDhPbZTtTxRXFMbnS/+BNk0/NGnSpI1tGk1sLGkak6qAVlrR1qqt1WhBQAQVEV9QRLqIbEmrFUGKum7BKAXapaSaAor1FUXEoFKKsC9z77ztsjs7LMuws/NyTzOzazWtk/NlPpzffZ5znnspzHA8z7Msi5EvFAwQQwMwAIAQYhDQDVAJ6PC04vGYpiqaqqjxWDymqKpKcbwfswymkV/gZuSo1W/ouk4AyJM2AqBqRnR6RhRFgaEDPJoQsMDQPPL6WWQiEIMxjSYlEYgGRLOEgCnhST8ATAQEjHx+jpbDPOd+RP89NBXAUwLDe0YplhMQg3mWm45GnkWomqGD6UJR4xyiQwIj8b4pv7e/t6Moe+W6Tz48UJiFhu7oIk8xLI8YPOEPqPHY/1UocU3gWT8an/AMBx7fu3+pbeXCd9Ysml24KnXB26/mfZp250IrhRkOMTgcEg1dNRFgJAcJEFPUcDiMfWNKkHHfvXy309FUXXQwJ6OxImvbivcXz3pp0ZsvF65IS6qQxDAQ3Zwl0f9FyDMKor0iT8vc6M32hnNVhWf2rz9WtKzlcHbZmg/OlG5w7s/Z9+VHJoLGaDIsJXZhGEZiERpAMBT2ed1BPC65B5sqC+q2Zjbv+bytcm2HfcO1Ezsn/nSOtB07UbTeHKcP0f9BaACKBjRizM09HmLu9VTnZNTnL3ZuX+IsWdpzdFPwSgO+UNtpy/1uQ0YSEZ4UEwhCSAIRkRWM2RCLRPfDgY5G21fzTxWktu3JuHE868jGOV32tYONO2pWz7WtfI9CHOtlcTAiaqDpYGhgIghANDIdxJxEezy3up0HNtXmpZ0tSv11X/rg6a87K9IHGnP763OcefM6ypabCB+DQxFRTyLMXAJAJDTp99EKj8VHfY79G2tzF54rTm/dvXD8l5LR9hL5Vv1Aw+aubz7ur8+lWJZlEDajmTSiWwSQozM8TUusd+x215nynJPFmWeL0ksXv+LuPNzn3DvYbLt6dPv5bUtvfF9ACQzLIRwVJTAMqxIiQNMJg2l2fLj/j9aWb3c4ij9zbF6QNfsFV2W2t9t5fMvq3UvnOfOXtZWspQTMJxGJK2EhCEDcIDzPorGHY3d6Lp+ubtySWfdFSkXqGyVpc8Y7m9Al1+VaW+fB3K0pr1MsyzOInQpLlo8kwoymYUTlKeQZjvgejP7e5Nq36Ydl79oXvLUrZVZ35Z5A728Pztc3bV21/EWKQhzvY9jwpGQeTax8PomWTrSw4IuhEfHGxT57aeu6jB8XzT21ZP7V3fm4pWGo8VBz1pLylNcor8C7OTY0KSUMEGIiNKvimqLLkuwdifT19pbv6i/ddq84f/p4zVjFLk9d1V/HyoYOFXZlZ1JegXVz+LkIFTTQFT3AuC+6rlSVD1VV6Gcd4Djp3bszVFcjN9cJR8ru78hK5kKSnmfEnI0KSlQdHw10X/S3/xx3tYOrg7fbPfYq9dxPbI3tVkE2xbGYQ7S1VGucVizMxwaIqYKoYCgQi0KA0x49mL5+TenpxY7m27bqqTaX92jt9b2llB9jv4+WQ+KzCMsLIea/ZchQQFNgOgI8B+O+mYHhkZYO+Xq/3H0teuUmNYFpP+19ijBf72c/wxJivUZEMy+AxQRZg5gBsgEz2j9LftA65sp2YwAAAABJRU5ErkJggg=="
   };
-  const defaultSubjects = ["追蹤深圳回執", "歸檔配對結算回條", "提交已核實授權", "核對收款帳戶尾號", "查核在途資金", "核對跨日收款分錄"];
-  const stateIcon = {
-    pending: "route",
-    settled: "receipt",
-    authorized: "shield",
-    blocked: "alert"
+  const subjects = {
+    authorized: "核對並提交授權",
+    pending: "追蹤深圳回執",
+    review: "人工覆核匯款",
+    settled: "歸檔結算回條"
   };
-  const storageKey = "agentkernel-studio:tasks:v1";
-  const tasks = records.map((record, i) => ({
-    id: record.id,
-    record: record.id,
-    title: defaultSubjects[i],
-    done: record.state === "settled"
-  }));
-  const escapes = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  };
-  const escapeText = value => String(value).replace(/[&<>"']/g, ch => escapes[ch]);
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (Array.isArray(saved?.tasks)) {
-      for (const item of saved.tasks) {
-        if (!item || !recordById.has(item.record) || typeof item.done !== "boolean") continue;
-        const original = tasks.find(task => task.id === item.id);
-        if (original) {
-          original.done = item.done;
-        } else if (/^local-[a-z0-9-]{1,70}$/.test(item.id) && typeof item.title === "string" && item.title.trim()) {
-          tasks.push({
-            id: item.id,
-            record: item.record,
-            title: item.title.trim().slice(0, 64),
-            done: item.done
-          });
-        }
-      }
-    }
-  } catch {
-    /* Local tasks also work in a session with browser storage unavailable. */ }
-  tasks.sort((a, b) => Number(b.id.startsWith("local-")) - Number(a.id.startsWith("local-")));
-  const save = () => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify({
-        tasks
-      }));
-      return true;
-    } catch {
-      return false;
-    }
-  };
-  let requestedNav = null;
-  let owner = "all",
+  let source = {
+      type: "shared"
+    },
+    snapshot = null,
+    active = null,
+    owner = "all",
+    ledgerFilter = "all",
     taskFilter = "all",
-    ledgerFilter = "all";
-  let selectedRecord = records[0],
-    selectedTaskId = records[0].id;
-  const scoped = key => key === "all" ? records : records.filter(record => record.owner === key);
-  const visibleRecords = () => scoped(owner).filter(record => ledgerFilter === "all" || (ledgerFilter === "settled") === (record.state === "settled"));
-  const visibleTasks = () => tasks.filter(task => (owner === "all" || recordById.get(task.record).owner === owner) && (taskFilter === "all" || (taskFilter === "done") === task.done));
-  const say = message => {
-    find("#live").textContent = message;
-  };
+    selected = null,
+    taskId = null;
+  let tasks = [],
+    notes = [],
+    overrides = {},
+    storageKey = "";
 
-  function choose(record, taskId) {
-    selectedRecord = record;
-    selectedTaskId = taskId || visibleTasks().find(task => task.record === record?.id)?.id || null;
+  function scope() {
+    return (snapshot?.records || []).filter(r => owner === "all" || r.owner === owner);
   }
 
-  function renderCounts() {
-    const closed = records.filter(record => record.state === "settled").length;
-    find("#headline-counts").innerHTML = [
+  function list() {
+    return scope().filter(r => ledgerFilter === "all" || (ledgerFilter === "settled") === (r.state === "settled"));
+  }
+
+  function current() {
+    return snapshot?.records.find(r => r.id === selected);
+  }
+
+  function cards() {
+    const ids = new Set(scope().map(r => r.id));
+    return tasks.filter(t => ids.has(t.record) && (taskFilter === "all" || (taskFilter === "done") === t.done));
+  }
+
+  function choose(record, task) {
+    selected = record?.id || null;
+    taskId = task || cards().find(t => t.record === selected)?.id || null;
+  }
+
+  function readNotes() {
+    storageKey = `agentkernel:screen-notes:v2:${source.type}:${snapshot.workspace}`;
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(storageKey)) || {};
+    } catch {
+      /* Session-only workbench. */ }
+    notes = Array.isArray(saved.notes) ? saved.notes.filter(n => n && /^note-[a-z0-9-]{1,60}$/.test(n.id) && typeof n.title === "string" && typeof n.done === "boolean" && snapshot.records.some(r => r.id === n.record)) : [];
+    overrides = saved.overrides && typeof saved.overrides === "object" ? saved.overrides : {};
+    updateTasks();
+  }
+
+  function updateTasks() {
+    tasks = [...notes, ...snapshot.records.map(r => ({
+      id: r.id,
+      record: r.id,
+      title: subjects[r.state],
+      done: overrides[r.id]?.state === r.state ? Boolean(overrides[r.id].done) : r.state === "settled"
+    }))];
+  }
+
+  function saveNotes() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        notes,
+        overrides
+      }));
+    } catch {
+      $("live").textContent = "待辦已加入本次會話，瀏覽器未能儲存。";
+    }
+    updateTasks();
+  }
+
+  function status(state, label) {
+    $("source-bar").dataset.state = state;
+    $("source-status").textContent = label;
+    $("source-status").title = label;
+  }
+
+  function render() {
+    const loaded = Boolean(snapshot),
+      records = snapshot?.records || [],
+      closed = records.filter(r => r.state === "settled").length;
+    $("new-task").disabled = !records.length;
+    $("expand-tasks").disabled = !loaded;
+    $("headline-counts").innerHTML = [
       ["工作指令", records.length],
       ["待處理", records.length - closed],
       ["已結案", closed]
-    ].map(([label, n]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("");
-  }
-
-  function renderChannels() {
-    find("#channel-position").textContent = String(channels.findIndex(c => c.owner === owner) + 1).padStart(2, "0") + " / 05";
-    find("#channels").innerHTML = channels.map(c => {
-      const rows = scoped(c.owner);
-      const metrics = [
-        ["處理中", rows.filter(r => r.state === "pending" || r.state === "authorized").length],
-        ["需核對", rows.filter(r => r.state === "blocked").length],
+    ].map(([name, count]) => `<div><dt>${name}</dt><dd>${loaded?count:"—"}</dd></div>`).join("");
+    $("channel-position").textContent = String(desks.findIndex(d => d[0] === owner) + 1).padStart(2, "0") + " / 05";
+    $("channels").innerHTML = desks.map(([key, name, code, icon]) => {
+      const rows = records.filter(r => key === "all" || r.owner === key);
+      const values = [
+        ["處理中", rows.filter(r => ["authorized", "pending"].includes(r.state)).length],
+        ["需核對", rows.filter(r => r.state === "review").length],
         ["已結案", rows.filter(r => r.state === "settled").length]
       ];
-      return `<button type="button" class="channel" data-owner="${c.owner}" aria-pressed="${owner === c.owner}"><span class="channel-name"><span class="channel-glyph">${icons[c.icon]}</span><span><strong>${c.name}</strong><span class="channel-code">${c.code}</span></span></span><span class="channel-metrics">${metrics.map(([name,n]) => `<span class="channel-metric"><i aria-hidden="true" style="--w:${n === 0 ? 0 : 16 + 19*n}%"></i><small>${name}</small><b>${n}</b></span>`).join("")}</span></button>`;
+      return `<button type="button" class="channel" data-owner="${key}" aria-pressed="${key===owner}" ${loaded?"":"disabled"}><span class="channel-name"><span class="channel-glyph">${icons[icon]}</span><span><strong>${name}</strong><span class="channel-code">${code}</span></span></span><span class="channel-metrics">${values.map(([n,v])=>`<span class="channel-metric"><i style="--w:${v?Math.min(94,17+19*v):0}%"></i><small>${n}</small><b>${loaded?v:"—"}</b></span>`).join("")}</span></button>`;
     }).join("");
+    document.querySelectorAll("[data-task-filter]").forEach(b => {
+      b.setAttribute("aria-pressed", b.dataset.taskFilter === taskFilter);
+      b.disabled = !loaded;
+    });
+    $("task-count").textContent = loaded ? `${cards().length} 項` : "—";
+    $("task-cards").innerHTML = cards().map(t => {
+      const r = records.find(r => r.id === t.record);
+      return `<article class="task-card${taskId===t.id?" chosen":""}"><button type="button" class="task-pick" data-task="${h(t.id)}" aria-pressed="${taskId===t.id}"><span class="task-person"><img src="${faces[r.owner]||faces["香港營運"]}" alt=""><span><b>${h(r.owner)}</b><small>${h(r.id)}</small></span></span><span class="task-subject">${icons[r.state==="pending"?"route":r.state==="settled"?"receipt":"shield"]}<span>${h(t.title)}<small class="task-reference">¥ ${money(r.amount)} · ${h(r.title)}</small></span></span></button><div class="task-meta"><small class="task-status">${t.done?"已完成":"待跟進"}</small><time>${h(r.time)}</time><button type="button" aria-label="${t.done?"重開":"完成"}本機待辦，${h(t.title)}" data-toggle="${h(t.id)}">${t.done?"重開":"完成"}</button></div></article>`;
+    }).join("") || '<p class="task-empty">目前沒有可顯示的待辦。</p>';
+    if (!loaded) {
+      $("analytics").innerHTML = '<header class="sca-header"><h2>匯款分析</h2></header><p class="sandbox-empty">等候沙盒資料</p>';
+      $("summary").innerHTML = '<div class="ev-aside-body"><h2>交接摘要</h2><p class="ev-aside-empty">等候沙盒資料</p></div>';
+      $("ledger").innerHTML = '<header class="ev-ledger-head"><h2>指令帳簿</h2></header><p class="ev-blank">尚未取得匯款資料。</p>';
+      return;
+    }
+    const r = current();
+    $("analytics").innerHTML = window.SandboxChart.draw(scope(), snapshot.asOf.date);
+    $("summary").innerHTML = window.StudioEvidence.summary(r);
+    $("ledger").innerHTML = window.StudioEvidence.ledger(scope(), r, ledgerFilter);
+    if (r?.state === "review") $("summary").querySelector(".ev-next p").textContent = "核對沙盒回執和原授權，等待人工處理。";
+    const tx = $("ledger").querySelector(".ev-foot-tx code");
+    if (tx) tx.title = tx.textContent;
+    const queue = $("ledger").querySelector(".ev-queue");
+    if (!records.length) queue.querySelector(".ev-blank").textContent = "這個沙盒工作區目前沒有匯款。";
+    queue.classList.toggle("sandbox-long-list", list().length > 6);
+    const activeRow = queue.querySelector('[aria-pressed="true"]');
+    if (activeRow && queue.scrollHeight > queue.clientHeight) {
+      queue.scrollTop = Math.max(0, activeRow.offsetTop - queue.offsetTop - queue.clientHeight + activeRow.offsetHeight);
+    }
   }
 
-  function renderTasks() {
-    const items = visibleTasks();
-    find("#task-count").textContent = items.length + " 項";
-    all("[data-task-filter]").forEach(button => button.setAttribute("aria-pressed", button.dataset.taskFilter === taskFilter));
-    find("#task-cards").innerHTML = items.map(task => {
-      const record = recordById.get(task.record);
-      return `<article class="task-card${selectedTaskId === task.id ? " chosen" : ""}"><button class="task-pick" type="button" data-task="${task.id}" aria-pressed="${selectedTaskId === task.id}"><span class="task-person"><img src="${faces[record.owner]}" alt=""><span><b>${record.owner}</b><small>${record.id}</small></span></span><span class="task-subject">${icons[stateIcon[record.state]]}<span>${escapeText(task.title)}<small class="task-reference">¥ ${window.LayoutStudy.money(record.amount)} · ${record.title}</small></span></span></button><div class="task-meta"><small class="task-status">${task.done ? "已完成" : "待跟進"}</small><time>${record.time}</time><button type="button" data-toggle="${task.id}" aria-label="${task.done ? "重新開啟" : "完成"}待辦，${escapeText(task.title)}">${task.done ? "重開" : "完成"}</button></div></article>`;
-    }).join("") || '<p class="task-empty">此隊列沒有符合篩選的待辦。</p>';
+  function sheet(title, content) {
+    $("sheet-title").textContent = title;
+    $("sheet-body").innerHTML = content;
+    $("sheet").showModal();
   }
 
-  function renderDetails() {
-    find("#summary").innerHTML = window.StudioEvidence.summary(selectedRecord);
-    find("#ledger").innerHTML = window.StudioEvidence.ledger(scoped(owner), selectedRecord, ledgerFilter);
+  function showDoc(kind) {
+    const r = current();
+    if (!r) return;
+    const doc = window.StudioEvidence.document(r, kind);
+    sheet(kind === "mandate" ? "原指令授權" : "執行紀錄", doc);
+    const dl = $("sheet-body").querySelector("dl");
+    const fields = kind === "mandate" ? [
+      ["授權版本", r.authorization.version],
+      ["授權狀態", r.authorization.active ? "有效" : "已撤銷"]
+    ] : [
+      ["扣款／入帳次數", `${r.debits} ／ ${r.credits}`],
+      ["收據編號", r.receipt || "尚未產生"]
+    ];
+    for (const [name, value] of fields) dl.insertAdjacentHTML("beforeend", `<div><dt>${name}</dt><dd>${h(value)}</dd></div>`);
+  }
+  async function refresh(reset = false) {
+    active?.abort();
+    const controller = new AbortController();
+    active = controller;
+    if (reset) {
+      snapshot = null;
+      tasks = [];
+      selected = null;
+      taskId = null;
+      owner = "all";
+      taskFilter = "all";
+      ledgerFilter = "all";
+    }
+    $("source-name").textContent = snapshot?.source || (source.type === "local" ? "本機沙盒" : "共享沙盒");
+    status("loading", source.type === "shared" ? "正在連接共享沙盒…" : "正在讀取本機沙盒…");
+    $("workspace").setAttribute("aria-busy", "true");
+    if (!snapshot) render();
+    const warming = setTimeout(() => {
+      if (active === controller && source.type === "shared") status("loading", "正在喚醒沙盒服務…");
+    }, 8000);
+    const timeout = setTimeout(() => controller.abort(), source.type === "shared" ? 120000 : 20000);
+    try {
+      const result = await window.SandboxData.read(source, controller.signal);
+      if (active !== controller) return;
+      const needNotes = snapshot?.workspace !== result.workspace;
+      snapshot = result;
+      if (needNotes) readNotes();
+      else updateTasks();
+      const row = list().find(r => r.id === selected) || list()[0];
+      const selectedTask = tasks.find(t => t.id === taskId && t.record === row?.id);
+      choose(row, selectedTask?.id);
+      $("source-name").textContent = result.source;
+      status("ready", `${result.asOf.date} ${result.asOf.time} 香港`);
+      render();
+    } catch (error) {
+      if (active !== controller) return;
+      const text = controller.signal.aborted ? "沙盒連線逾時。" : error instanceof TypeError ? "未能連線至沙盒。" : error.message;
+      status("error", snapshot ? `更新失敗 · 上次 ${snapshot.asOf.time}` : text);
+      $("source-status").title = text;
+    } finally {
+      clearTimeout(timeout);
+      clearTimeout(warming);
+      if (active === controller) $("workspace").setAttribute("aria-busy", "false");
+    }
   }
 
-  function renderScope() {
-    renderChannels();
-    find("#analytics").innerHTML = window.StudioCharts.render(scoped(owner));
-    renderTasks();
-    renderDetails();
+  function setupSource() {
+    const form = $("source-form"),
+      fields = form.elements;
+    const showLocal = () => {
+      const local = fields.source.value === "local";
+      $("local-fields").hidden = !local;
+      fields.workspace.required = local;
+      fields.key.required = local;
+      $("source-hint").textContent = local ? "" : snapshot && source.type === "shared" ? `工作區 ${snapshot.workspace} · 資料時間 ${snapshot.asOf.date} ${snapshot.asOf.time}（香港）` : "使用共享的唯讀示範工作區。";
+    };
+    const localAllowed = window.SandboxData.localOrigin();
+    fields.source.querySelector('[value="local"]').disabled = !localAllowed;
+    $("source-settings").addEventListener("click", () => {
+      fields.source.value = source.type;
+      fields.workspace.value = source.workspace || "";
+      fields.key.value = "";
+      showLocal();
+      $("source-dialog").showModal();
+    });
+    fields.source.addEventListener("change", showLocal);
+    $("source-dialog").addEventListener("close", () => {
+      fields.key.value = "";
+    });
+    $("cancel-source").onclick = () => $("source-dialog").close();
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      source = fields.source.value === "local" ? {
+        type: "local",
+        workspace: fields.workspace.value.trim(),
+        key: fields.key.value.trim()
+      } : {
+        type: "shared"
+      };
+      $("source-dialog").close();
+      refresh(true);
+    });
+    $("refresh-data").onclick = () => refresh();
   }
-
-  function keepFocus(selector) {
-    find(selector)?.focus({
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b || !snapshot) return;
+    const d = b.dataset;
+    if ("owner" in d) {
+      owner = d.owner;
+      ledgerFilter = "all";
+      choose(scope().find(r => r.id === selected) || scope()[0]);
+    } else if ("taskFilter" in d) {
+      taskFilter = d.taskFilter;
+      choose(current());
+    } else if ("task" in d) {
+      const task = tasks.find(t => t.id === d.task);
+      if (!task) return;
+      const r = snapshot.records.find(r => r.id === task.record);
+      if (!list().some(i => i.id === r.id)) ledgerFilter = "all";
+      choose(r, task.id);
+    } else if ("toggle" in d) {
+      const t = tasks.find(t => t.id === d.toggle);
+      if (notes.some(n => n.id === t.id)) t.done = !t.done;
+      else overrides[t.id] = {
+        state: snapshot.records.find(r => r.id === t.record).state,
+        done: !t.done
+      };
+      saveNotes();
+      choose(current());
+    } else if ("selectRecord" in d) {
+      choose(snapshot.records.find(r => r.id === d.selectRecord));
+    } else if ("ledgerFilter" in d) {
+      ledgerFilter = d.ledgerFilter;
+      choose(list().find(r => r.id === selected) || list()[0]);
+    } else if ("document" in d) {
+      showDoc(d.document);
+      return;
+    } else if ("analyticsDetails" in d) {
+      sheet("逐時匯款明細", window.SandboxChart.details(scope(), snapshot.asOf.date));
+      return;
+    } else if (b.id === "new-task") {
+      const {
+        record,
+        title
+      } = $("task-form").elements;
+      title.value = "";
+      title.setCustomValidity("");
+      record.innerHTML = snapshot.records.map(r => `<option value="${h(r.id)}">${h(r.id)} · ${h(r.title)}</option>`).join("");
+      record.value = selected || snapshot.records[0].id;
+      $("new-dialog").showModal();
+      title.focus();
+      return;
+    } else return;
+    const key = Object.keys(d)[0],
+      value = d[key];
+    render();
+    const replacement = [...document.querySelectorAll("button")].find(el => el.dataset[key] === value);
+    replacement?.focus({
       preventScroll: true
     });
-  }
-
-  function sheet(title, html) {
-    find("#sheet-title").textContent = title;
-    find("#sheet-body").innerHTML = html;
-    find("#sheet").showModal();
-  }
-
-  function updateRailButtons() {
-    all("[data-scroll]").forEach(button => {
-      const [target, direction] = button.dataset.scroll.split(":");
-      const rail = document.getElementById(target);
-      button.disabled = +direction < 0 ? rail.scrollLeft < 2 : rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
-    });
-  }
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  document.addEventListener("click", event => {
-    const button = event.target.closest("button,a[data-nav],.wordmark");
-    if (!button) return;
-    const data = button.dataset;
-    if ("owner" in data) {
-      owner = data.owner;
-      ledgerFilter = "all";
-      choose(scoped(owner).find(r => r.id === selectedRecord?.id) || scoped(owner)[0]);
-      renderScope();
-      find("#task-cards").scrollLeft = 0;
-      keepFocus(`[data-owner="${owner}"]`);
-      say(`已顯示${owner === "all" ? "全部隊列" : owner}的工作。`);
-    } else if ("task" in data) {
-      const task = tasks.find(t => t.id === data.task);
-      if (!visibleRecords().some(record => record.id === task.record)) ledgerFilter = "all";
-      choose(recordById.get(task.record), task.id);
-      renderTasks();
-      renderDetails();
-      keepFocus(`[data-task="${task.id}"]`);
-      say(`已顯示 ${selectedRecord.id} 的摘要及帳簿。`);
-    } else if ("toggle" in data) {
-      const task = tasks.find(t => t.id === data.toggle);
-      task.done = !task.done;
-      const stored = save();
-      choose(selectedRecord, visibleTasks().some(t => t.id === selectedTaskId) ? selectedTaskId : null);
-      renderTasks();
-      if (find(`[data-toggle="${task.id}"]`)) keepFocus(`[data-toggle="${task.id}"]`);
-      else keepFocus(`[data-task-filter="${taskFilter}"]`);
-      say((task.done ? "已完成待辦。" : "已重新開啟待辦。") + (stored ? "" : "本次變更僅在此視窗保留。"));
-    } else if ("taskFilter" in data) {
-      taskFilter = data.taskFilter;
-      choose(selectedRecord, visibleTasks().find(t => t.id === selectedTaskId)?.id);
-      renderTasks();
-      find("#task-cards").scrollLeft = 0;
-    } else if ("ledgerFilter" in data) {
-      ledgerFilter = data.ledgerFilter;
-      const rows = visibleRecords();
-      choose(rows.find(r => r.id === selectedRecord?.id) || rows[0] || null);
-      renderTasks();
-      renderDetails();
-      keepFocus(`[data-ledger-filter="${ledgerFilter}"]`);
-    } else if ("selectRecord" in data) {
-      choose(recordById.get(data.selectRecord));
-      renderTasks();
-      renderDetails();
-      keepFocus(`[data-select-record="${data.selectRecord}"]`);
-    } else if ("document" in data && selectedRecord) {
-      sheet(data.document === "mandate" ? "原指令授權" : "執行紀錄", window.StudioEvidence.document(selectedRecord, data.document));
-    } else if ("analyticsDetails" in data) {
-      sheet("逐時匯款明細", window.StudioCharts.details(scoped(owner)));
-    } else if ("scroll" in data) {
-      const [target, direction] = data.scroll.split(":");
-      const rail = document.getElementById(target);
-      rail.scrollBy({
-        left: (rail.firstElementChild.getBoundingClientRect().width + 8) * Number(direction),
-        behavior: reduceMotion.matches ? "auto" : "smooth"
-      });
-    } else if (button.id === "new-task") {
-      const form = find("#task-form");
-      form.reset();
-      form.elements.title.setCustomValidity("");
-      form.elements.record.innerHTML = records.map(r => `<option value="${r.id}">${r.id} · ${r.title}</option>`).join("");
-      form.elements.record.value = (selectedRecord || scoped(owner)[0]).id;
-      find("#new-dialog").showModal();
-      form.elements.title.focus();
-    } else if (button.id === "cancel-task") {
-      find("#new-dialog").close();
-    } else if (button.matches("a")) {
-      const section = data.nav || "workspace";
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      requestedNav = section;
-      if (section === "workspace") window.scrollTo({
-        top: 0
-      });
-      else document.getElementById(section).scrollIntoView({
-        block: "start"
-      });
-      selectNav(section);
-    }
-    requestAnimationFrame(updateRailButtons);
   });
-  find("#task-form").elements.title.addEventListener("input", e => e.target.setCustomValidity(""));
-  find("#task-form").addEventListener("submit", event => {
-    event.preventDefault();
+  $("cancel-task").onclick = () => $("new-dialog").close();
+  $("task-form").elements.title.oninput = e => e.target.setCustomValidity("");
+  $("task-form").addEventListener("submit", e => {
+    e.preventDefault();
     const {
       title,
       record
-    } = event.target.elements;
+    } = e.target.elements;
     if (!title.value.trim()) {
       title.setCustomValidity("請輸入待辦名稱。");
       title.reportValidity();
       return;
     }
-    const task = {
-      id: "local-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9),
-      record: record.value,
-      title: title.value.trim(),
+    const r = snapshot?.records.find(r => r.id === record.value);
+    if (!r) return;
+    const t = {
+      id: `note-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`,
+      record: r.id,
+      title: title.value.trim().slice(0, 64),
       done: false
     };
-    tasks.unshift(task);
-    const stored = save();
-    const picked = recordById.get(task.record);
-    if (owner !== "all" && owner !== picked.owner) owner = picked.owner;
+    notes.unshift(t);
+    saveNotes();
+    owner = "all";
     taskFilter = "all";
     ledgerFilter = "all";
-    choose(picked, task.id);
-    renderScope();
-    find("#new-dialog").close();
-    find("#task-cards").scrollLeft = 0;
-    find("#tasks").scrollIntoView({
-      block: "center"
+    choose(r, t.id);
+    $("new-dialog").close();
+    render();
+    document.querySelector(`[data-task="${CSS.escape(t.id)}"]`)?.focus({
+      preventScroll: true
     });
-    keepFocus(`[data-task="${task.id}"]`);
-    say(stored ? "新待辦已儲存在此瀏覽器。" : "新待辦已加入，僅在此視窗保留。");
-    updateRailButtons();
   });
-
-  function selectNav(section) {
-    for (const link of all("[data-nav]")) {
-      if (link.dataset.nav === section) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    }
-  }
-  for (const id of ["channels", "task-cards"]) {
-    document.getElementById(id).addEventListener("scroll", updateRailButtons, {
-      passive: true
-    });
-  }
-  for (const action of ["wheel", "touchstart", "pointerdown", "keydown"]) {
-    window.addEventListener(action, () => {
-      requestedNav = null;
-    }, {
-      passive: true
-    });
-  }
-  window.addEventListener("scroll", () => {
-    if (requestedNav) return;
-    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-    const threshold = Math.min(180, window.innerHeight * .24);
-    selectNav(atBottom || find("#ledger").getBoundingClientRect().top <= threshold ? "ledger" : find("#tasks").getBoundingClientRect().top <= threshold ? "tasks" : "workspace");
-  }, {
-    passive: true
-  });
-  window.addEventListener("resize", updateRailButtons);
-  renderCounts();
-  renderScope();
-  requestAnimationFrame(updateRailButtons);
+  setupSource();
+  refresh(true);
 })();
 
 </script>
@@ -3541,7 +3674,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   document.addEventListener("webkitfullscreenchange", syncFullscreen);
 
   function openTaskList() {
-    document.getElementById("sheet-title").textContent = "當日待辦";
+    document.getElementById("sheet-title").textContent = "跟進待辦";
     const list = document.createElement("div");
     list.className = "screen-expanded-tasks";
     for (const card of cards.querySelectorAll(".task-card")) {
