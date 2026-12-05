@@ -2867,7 +2867,7 @@ html, body {
   display: grid;
   grid-template-columns: repeat(var(--task-columns),minmax(0,1fr));
   grid-template-rows: repeat(var(--task-rows),minmax(0,1fr));
-  gap: 6px;
+  gap: 10px 6px;
   margin: 0;
   padding: 0;
 }
@@ -2876,8 +2876,9 @@ html, body {
   min-width: 0;
   min-height: 0;
   border-radius: 17px;
-  padding: 9px 11px 8px;
+  padding: 8px 11px 7px;
   display: grid;
+  grid-template-columns: minmax(0,1fr);
   grid-template-rows: minmax(0,1fr) auto;
   gap: 4px;
 }
@@ -2895,7 +2896,9 @@ html, body {
 #screen-stage .task-person img { width: 25px; height: 25px; }
 #screen-stage .task-person b { font-size: 12px; }
 #screen-stage .task-person small { display: inline; margin-left: 6px; font-size: 11px; }
-#screen-stage .task-subject { font-size: 17px; gap: 6px; line-height: 1.2; }
+#screen-stage .task-subject { width: 100%; min-width: 0; font-size: 17px; gap: 6px; line-height: 1.2; }
+#screen-stage .task-subject > span { flex: 1; min-width: 0; }
+#screen-stage .task-title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #screen-stage .task-subject svg { width: 15px; height: 15px; margin-top: 2px; }
 #screen-stage .task-reference { font-size: 12px; margin-top: 3px; line-height: 1.2; }
 #screen-stage .task-meta { padding: 0; }
@@ -3969,7 +3972,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return `<article class="task-card${chosen ? " chosen" : ""}">
       <button type="button" class="task-pick" data-task="${h(task.id)}" aria-pressed="${chosen}">
         <span class="task-person"><img src="${face}" alt=""><span><b>${h(record.owner)}</b><small>${h(record.id)}</small></span></span>
-        <span class="task-subject">${icons[icon]}<span>${h(task.title)}<small class="task-reference">¥ ${money(record.amount)}</small></span></span>
+        <span class="task-subject">${icons[icon]}<span><span class="task-title" title="${h(task.title)}">${h(task.title)}</span><small class="task-reference">¥ ${money(record.amount)}</small></span></span>
       </button><div class="task-meta"><small class="task-status">${task.done ? "已完成" : "待跟進"}</small>
         <button type="button" aria-label="${action}本機待辦，${h(task.title)}" data-toggle="${h(task.id)}">${action}</button></div></article>`;
   }

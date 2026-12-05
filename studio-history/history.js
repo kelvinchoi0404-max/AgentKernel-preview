@@ -113,6 +113,19 @@
     if (previous) panels.push(figure({entry:previous,label:"修改前",marks:marks?.before}));
     panels.push(figure({entry,label:previous ? "修改後" : "基準截圖",marks:previous ? marks?.after : []}));
     comparison.replaceChildren(...panels);
+    if (part.example) {
+      const detail = entry.example[ratio];
+      const image = el("img");
+      image.src = localPath(detail.image,"examples",".png");
+      image.width = detail.width;
+      image.height = detail.height;
+      image.alt = entry.example.alt;
+      image.loading = "lazy";
+      const frame = el("span","shot-frame");
+      frame.style.setProperty("--ratio",String(detail.width/detail.height));
+      frame.append(image,overlay(detail.marks,detail.width,detail.height));
+      part.example.replaceChildren(el("figcaption","side-label",entry.example.title),frame);
+    }
     const file = previous
       ? localPath(`pairs/${entry.id}-${ratio}.png`,"pairs",".png")
       : localPath(entry.shots?.[ratio],"shots",".png");
@@ -180,7 +193,9 @@
     for (const note of actual.length ? actual : ["此版本尚未附上修改說明。"]) notes.append(el("li","",note));
     const comparison = el("div",index ? "comparison" : "comparison baseline");
     node.append(head,notes,comparison);
-    const part = {entry,previous:versions[index-1],node,comparison,permalink,download,status,fallback};
+    const example = entry.example && el("figure","detail-example");
+    if (example) node.append(example);
+    const part = {entry,previous:versions[index-1],node,comparison,example,permalink,download,status,fallback};
     sections.set(entry.id,part);
     copy.addEventListener("click",() => share(part));
     return node;
@@ -217,15 +232,19 @@
     applyOptions(nextRatio,nextRings);
     const rect = place.part.node.getBoundingClientRect();
     window.scrollTo(0,place.top ? 0 : scrollY + rect.top + place.fraction*rect.height - place.guide);
-    history.replaceState(null,"",versionHash(place.part.entry.id));
+    history.replaceState(history.state,"",versionHash(place.part.entry.id));
   }
 
   function openHash() {
+    const visited = history.state?.studioHistoryVisited;
     const params = new URLSearchParams(location.hash.slice(1));
     const id = params.get("v"), part = sections.get(id);
     $("missing").hidden = !id || Boolean(part);
     if (viewer.open) viewer.close();
     applyOptions(params.get("ratio") === "classic" ? "classic" : "wide",params.get("marks") !== "off");
+    // On Back and Forward the browser restores the previous reading position after popstate.
+    if (visited) return;
+    history.replaceState({...history.state,studioHistoryVisited:true},"");
     if (part) {
       const top = scrollY + part.node.getBoundingClientRect().top - document.querySelector(".mast").getBoundingClientRect().height;
       window.scrollTo(0,Math.max(0,top));
@@ -241,6 +260,6 @@
     applySize();
   }));
   $("close").addEventListener("click",() => viewer.close());
-  window.addEventListener("hashchange",openHash);
+  window.addEventListener("popstate",openHash);
   openHash();
 })();
